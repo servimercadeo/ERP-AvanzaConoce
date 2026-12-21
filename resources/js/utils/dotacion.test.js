@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { filasExcelCompra, estadoEnPedidosAutomaticos, opcionesEstadoPedido, agruparPedidosImportados, contratoVigenteDe, filaExportInventario, inventariosPermitidos, leerFilaImportInventario, mismaTalla, proyectoInventarioDe, tallasEquivalentes } from "./dotacion.js";
+import { filasExcelCompra, estadoEnPedidosAutomaticos, opcionesEstadoPedido, agruparPedidosImportados, buildInventarioIndex, lookupInventario, contratoVigenteDe, filaExportInventario, inventariosPermitidos, leerFilaImportInventario, mismaTalla, proyectoInventarioDe, tallasEquivalentes } from "./dotacion.js";
 
 // Un archivo .xlsx real con esas filas, leído igual que en las pantallas de importar.
 async function porExcel(filas) {
@@ -237,4 +237,18 @@ test("las tallas del formulario coinciden con las del inventario", () => {
     assert.ok(!mismaTalla("10", "10 (M)"), "El 10 de pantalón no es la talla M de polo.");
     assert.deepEqual(tallasEquivalentes("XXL"), ["XXL", "2XL", "16 (2XL)"]);
     assert.deepEqual(tallasEquivalentes("32"), ["32"]);
+});
+
+test("las prendas de género N/A se importan y sirven para cualquier género", () => {
+    assert.equal(leer({ ...base, Género: "N/A" }).item.genero, "N/A");
+    assert.deepEqual(leer({ ...base, Género: "Otro" }).motivos, ["género inválido"]);
+
+    const idx = buildInventarioIndex([
+        { id: 1, proyecto: "SYM TIGO EXPRESS", sede_id: 9, prenda: "Carnet", genero: "N/A", talla: "N/A", cantidad: 5 },
+        { id: 2, proyecto: "SYM TIGO EXPRESS", sede_id: 9, prenda: "Polo", genero: "Masculino", talla: "M", cantidad: 5 },
+    ]);
+    assert.equal(lookupInventario(idx, "SYM TIGO EXPRESS", "Carnet", "N/A", "Femenino", 9)?.id, 1);
+    assert.equal(lookupInventario(idx, "SYM TIGO EXPRESS", "Carnet", "N/A", "Masculino", 9)?.id, 1);
+    // La neutra no reemplaza la falta de una prenda con género.
+    assert.equal(lookupInventario(idx, "SYM TIGO EXPRESS", "Polo", "M", "Femenino", 9), null);
 });

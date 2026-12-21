@@ -17,22 +17,6 @@ use InvalidArgumentException;
 
 class PedidoGlobalController extends Controller
 {
-    // Los pedidos automáticos son mayormente de personal nuevo, que siempre
-    // sale de esta regional: al generar un pedido global desde ellos ya no
-    // se pide seleccionar regional, se asume esta por defecto.
-    private const REGIONAL_PEDIDOS_AUTOMATICOS = 'EJE CAFETERO';
-
-    private function regionalPedidosAutomaticosId(): int
-    {
-        $id = Regional::where('nombre', self::REGIONAL_PEDIDOS_AUTOMATICOS)->value('id');
-
-        if (!$id) {
-            abort(422, 'No se encontró la regional "' . self::REGIONAL_PEDIDOS_AUTOMATICOS . '".');
-        }
-
-        return $id;
-    }
-
     public function index()
     {
         $globales = PedidoGlobal::with([
@@ -190,33 +174,58 @@ class PedidoGlobalController extends Controller
         return response()->json(null, 204);
     }
 
+    /**
+     * Agrupa en un pedido global los pedidos automáticos En proceso de un proyecto.
+     * Sin regional toma todas las regionales del proyecto (el global queda sin regional
+     * si los pedidos son de varias). Con `pedido_ids` solo agrupa los escogidos: los que
+     * tienen alguna novedad se dejan por fuera y siguen En proceso.
+     */
     public function store(Request $request)
     {
         $data = $request->validate([
-            'notas'       => 'nullable|string',
-            'proyecto'    => 'required|string',
-            'regional_id' => 'nullable|exists:regionales,id',
+            'notas'        => 'nullable|string',
+            'proyecto'     => 'required|string',
+            'regional_id'  => 'nullable|exists:regionales,id',
+            'pedido_ids'   => 'nullable|array|min:1',
+            'pedido_ids.*' => 'integer',
         ]);
 
-        $regionalId = $data['regional_id'] ?? $this->regionalPedidosAutomaticosId();
-        $regionalNombre = Regional::find($regionalId)->nombre;
+        $regionalId = $data['regional_id'] ?? null;
 
-        return DB::transaction(function () use ($data, $regionalId, $regionalNombre) {
-            $pedidos = PedidoAutomatico::where('estado', 'Activo')
+        return DB::transaction(function () use ($data, $regionalId) {
+            $query = PedidoAutomatico::where('estado', 'Activo')
                 ->whereNull('pedido_global_id')
                 ->whereNotNull('codigo')
                 ->whereHas('contrato', function ($q) use ($data, $regionalId) {
                     $q->where('cliente_proyecto', $data['proyecto'])
-                      ->where('regional_id', $regionalId);
-                })
-                ->lockForUpdate()
-                ->get();
+                      ->when($regionalId, fn ($w) => $w->where('regional_id', $regionalId));
+                });
+
+            if (!empty($data['pedido_ids'])) {
+                $query->whereIn('id', $data['pedido_ids']);
+            }
+
+            $pedidos = $query->with('contrato:id,regional_id')->lockForUpdate()->get();
+
+            if (!empty($data['pedido_ids'])) {
+                $invalidos = array_diff(array_unique($data['pedido_ids']), $pedidos->pluck('id')->all());
+                if ($invalidos) {
+                    return response()->json([
+                        'message' => 'Algunos pedidos escogidos ya no están en proceso, ya están en otro pedido global o no son del proyecto ' . $data['proyecto'] . '. Recarga la lista e inténtalo de nuevo.',
+                    ], 422);
+                }
+            }
 
             if ($pedidos->isEmpty()) {
+                $donde = $regionalId ? ' en la regional ' . Regional::find($regionalId)->nombre : '';
                 return response()->json([
-                    'message' => 'No hay pedidos en proceso para el proyecto seleccionado en la regional ' . $regionalNombre . '.',
+                    'message' => 'No hay pedidos en proceso para el proyecto seleccionado' . $donde . '.',
                 ], 422);
             }
+
+            // Una sola regional → se guarda; varias → el global queda sin regional ("Varias").
+            $regionales = $pedidos->pluck('contrato.regional_id')->unique()->values();
+            $regionalGlobal = $regionalId ?? ($regionales->count() === 1 ? $regionales->first() : null);
 
             $global = PedidoGlobal::create([
                 'codigo'           => PedidoGlobal::generarCodigo(),
@@ -224,7 +233,7 @@ class PedidoGlobalController extends Controller
                 'total_pedidos'    => $pedidos->count(),
                 'notas'            => $data['notas'] ?? null,
                 'cliente_proyecto' => $data['proyecto'],
-                'regional_id'      => $regionalId,
+                'regional_id'      => $regionalGlobal,
             ]);
 
             PedidoAutomatico::whereIn('id', $pedidos->pluck('id'))

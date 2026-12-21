@@ -87,7 +87,7 @@ class ActaPedidoCompraService
             'empleadoCedula' => '—',
             'observaciones'  => $items->pluck('observacion')->filter()->unique()->implode(' | ') ?: null,
             'items'          => $items->map(fn (PedidoCompraItem $it) => [
-                'producto' => $it->tipoProducto?->nombre ?? $it->producto,
+                'producto' => $it->descripcion(),
                 'tipo'     => ($it->tipoProducto?->categoria ?: '—') . ($it->estado_revision === 'Traslado Aprobado' ? ' (Traslado)' : ''),
                 'serial'   => $it->seriales ?: '—',
                 'cantidad' => $it->cantidad,
@@ -116,7 +116,7 @@ class ActaPedidoCompraService
             'sedeOrigen'      => $traslado->origen?->sede?->nombre ?? '—',
             'sedeDestino'     => $traslado->sedeDestino?->nombre ?? '—',
             'solicitadoPor'   => $traslado->solicitado_por ?: $creadoPor,
-            'producto'        => $item->tipoProducto?->nombre ?? $item->producto,
+            'producto'        => $item->descripcion(),
             'categoria'       => $item->tipoProducto?->categoria,
             'seriales'        => $traslado->seriales,
             'cantidad'        => $traslado->cantidad,

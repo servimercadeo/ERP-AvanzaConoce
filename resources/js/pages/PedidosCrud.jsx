@@ -18,6 +18,18 @@ import { SearchableSelect as FilterSelect } from "../components/SearchableSelect
 import SelectBuscable from "../components/SelectBuscable";
 
 // --- Valores estáticos para los filtros ---
+// Los productos de esta categoría se piden con género y talla.
+const CATEGORIA_DOTACION = "Dotación";
+// Tallas por género (las de mujer son las del inventario de dotación). N/A: carnet, gorra…
+// Igual en PedidoCompraItem::TALLAS_POR_GENERO.
+const TALLAS_POR_GENERO = {
+    Masculino: ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL"],
+    Femenino: ["6 (XS)", "8 (S)", "10 (M)", "12 (L)", "14 (XL)", "16 (2XL)", "18 (3XL)", "20 (4XL)"],
+    "N/A": ["N/A"],
+};
+/** "Jean · Femenino · T:10 (M)", o solo el nombre si no lleva talla. */
+const descripcionItem = (it) => (it.talla ? `${it.producto} · ${it.genero} · T:${it.talla}` : it.producto);
+
 const ESTADOS_PEDIDO = ["Pendiente Aprobación", "Aprobado", "Enviado a compras", "Completado", "Rechazado"];
 
 export default function PedidosCrud() {
@@ -275,6 +287,14 @@ export default function PedidosCrud() {
     const [itemCategoria, setItemCategoria] = useState("");
     const [itemProduct, setItemProduct] = useState("");
     const [itemQuantity, setItemQuantity] = useState(1);
+    const [itemGenero, setItemGenero] = useState("");
+    const [itemTalla, setItemTalla] = useState("");
+    const esDotacion = itemCategoria === CATEGORIA_DOTACION;
+    const handleCambiarItemGenero = (genero) => {
+        setItemGenero(genero);
+        // N/A solo tiene una talla: se elige sola.
+        setItemTalla(genero === "N/A" ? "N/A" : "");
+    };
     const PRODUCTOS_CATALOGO = useMemo(
         () => productosPorCategoria(itemCategoria),
         [tiposProductoData, itemCategoria]
@@ -282,6 +302,8 @@ export default function PedidosCrud() {
 
     const handleCambiarItemCategoria = (categoria) => {
         setItemCategoria(categoria);
+        setItemGenero("");
+        setItemTalla("");
         const productos = productosPorCategoria(categoria);
         setItemProduct(productos[0]?.id ?? "");
     };
@@ -510,11 +532,19 @@ export default function PedidosCrud() {
             showToast("La cantidad debe ser mayor a 0.", "error");
             return;
         }
+        if (esDotacion && (!itemGenero || !itemTalla)) {
+            showToast("Para dotación elige el género y la talla.", "error");
+            return;
+        }
+        const genero = esDotacion ? itemGenero : null;
+        const talla = esDotacion ? itemTalla : null;
 
         const tipoProductoId = Number(itemProduct);
         const nombreProducto = tiposProductoData.find(t => t.id === tipoProductoId)?.nombre ?? "Producto";
 
-        const existingIndex = modalData.items.findIndex(it => it.tipo_producto_id === tipoProductoId);
+        // La misma prenda en otra talla es otra fila.
+        const existingIndex = modalData.items.findIndex(it =>
+            it.tipo_producto_id === tipoProductoId && (it.genero ?? null) === genero && (it.talla ?? null) === talla);
         if (existingIndex > -1) {
             // Actualizar cantidad
             const updatedItems = [...modalData.items];
@@ -524,7 +554,7 @@ export default function PedidosCrud() {
             // Agregar nuevo
             setModalData(prev => ({
                 ...prev,
-                items: [...prev.items, { tipo_producto_id: tipoProductoId, producto: nombreProducto, cantidad: Number(itemQuantity) }]
+                items: [...prev.items, { tipo_producto_id: tipoProductoId, producto: nombreProducto, genero, talla, cantidad: Number(itemQuantity) }]
             }));
         }
         showToast("Producto agregado a la lista del pedido.", "info");
@@ -563,8 +593,10 @@ export default function PedidosCrud() {
             concepto: modalData.concepto,
             estado: modalData.estado,
             observacion: modalData.observacion,
-            items: modalData.items.map(({ tipo_producto_id, cantidad }) => ({
+            items: modalData.items.map(({ tipo_producto_id, genero, talla, cantidad }) => ({
                 tipo_producto_id,
+                genero: genero ?? null,
+                talla: talla ?? null,
                 cantidad: Number(cantidad),
             })),
         };
@@ -1376,6 +1408,24 @@ export default function PedidosCrud() {
                                                     : PRODUCTOS_CATALOGO.map(p => <option key={p.id} value={p.id}>{p.nombre}</option>)}
                                             </SelectBuscable>
                                         </div>
+                                        {esDotacion && (
+                                            <>
+                                                <div style={{ ...S.formGroup, flex: 1.2 }}>
+                                                    <label style={S.label}>Género</label>
+                                                    <SelectBuscable style={S.select} value={itemGenero} onChange={e => handleCambiarItemGenero(e.target.value)}>
+                                                        <option value="">Selecciona</option>
+                                                        {Object.keys(TALLAS_POR_GENERO).map(g => <option key={g} value={g}>{g}</option>)}
+                                                    </SelectBuscable>
+                                                </div>
+                                                <div style={{ ...S.formGroup, flex: 1.2 }}>
+                                                    <label style={S.label}>Talla</label>
+                                                    <SelectBuscable style={S.select} value={itemTalla} onChange={e => setItemTalla(e.target.value)} disabled={!itemGenero}>
+                                                        <option value="">{itemGenero ? "Selecciona" : "Primero el género"}</option>
+                                                        {(TALLAS_POR_GENERO[itemGenero] ?? []).map(t => <option key={t} value={t}>{t}</option>)}
+                                                    </SelectBuscable>
+                                                </div>
+                                            </>
+                                        )}
                                         <div style={{ ...S.formGroup, flex: 1 }}>
                                             <label style={S.label}>Cantidad</label>
                                             <input 
@@ -1425,7 +1475,7 @@ export default function PedidosCrud() {
                                             ) : (
                                                 modalData.items.map((it, idx) => (
                                                     <tr key={idx} style={{ borderBottom: '1px solid var(--border)' }}>
-                                                        <td style={{ padding: '8px 12px', fontWeight: 600 }}>{it.producto}</td>
+                                                        <td style={{ padding: '8px 12px', fontWeight: 600 }}>{descripcionItem(it)}</td>
                                                         <td style={{ padding: '8px 12px', textAlign: 'center', fontWeight: 800 }}>{it.cantidad}</td>
                                                         {modalMode !== "view" && (
                                                             <td style={{ padding: '8px 12px', textAlign: 'center' }}>

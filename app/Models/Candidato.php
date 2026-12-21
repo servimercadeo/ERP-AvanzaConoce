@@ -23,7 +23,7 @@ class Candidato extends Model
 
     protected $fillable = [
         'requisicion_id', 'nombres', 'tipo_documento', 'identificacion',
-        'fecha_expedicion', 'lugar_expedicion', 'edad', 'ciudad_id', 'correo', 'celular',
+        'fecha_expedicion', 'lugar_expedicion', 'edad', 'ciudad_id', 'ciudad_residencia_id', 'correo', 'celular',
         'fecha_postulacion', 'fuente', 'fuente_especifica', 'estado',
         'pruebas', 'aval', 'tipo_vinculacion', 'empleador_id', 'correos_aval', 'fecha_aval', 'negocio', 'observaciones',
         // Assessment
@@ -89,9 +89,19 @@ class Candidato extends Model
         return $this->belongsTo(Requisicion::class);
     }
 
+    /** Ciudad donde labora: la edita Selección y es la que va en el aval. */
     public function ciudad()
     {
         return $this->belongsTo(Ciudad::class);
+    }
+
+    /**
+     * Ciudad de residencia, tal como la registró el candidato en el formulario público.
+     * Va aparte de `ciudad` para que Selección no la pise al preparar el aval.
+     */
+    public function ciudadResidencia()
+    {
+        return $this->belongsTo(Ciudad::class, 'ciudad_residencia_id');
     }
 
     /** Empleador elegido al dar el aval (directo o indirecto según la vinculación). */

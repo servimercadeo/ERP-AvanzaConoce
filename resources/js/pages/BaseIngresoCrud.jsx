@@ -6,6 +6,7 @@ import api from '../api/axios';
 import { SearchableSelect, FilterDropdown } from '../components/SearchableSelect';
 import { IconEye, IconEdit, IconTrash, IconClose, IconPhone } from '../components/Icons';
 import SelectBuscable from "../components/SelectBuscable";
+import BotonExportar from "../components/BotonExportar";
 
 const EMPTY_FORM = {
   candidato_id: '',
@@ -14,6 +15,7 @@ const EMPTY_FORM = {
   nombre_completo: '',
   cargo: '',
   ciudad: '',
+  ciudad_residencia: '',
   empresa: '',
   proyecto: '',
   telefono: '',
@@ -276,6 +278,7 @@ export default function BaseIngresoCrud() {
       nombre_completo:          c.nombres                               || p.nombre_completo,
       cargo:                    req.cargo?.nombre                       || p.cargo,
       ciudad:                   c.ciudad?.nombre  || req.ciudad?.nombre || p.ciudad,
+      ciudad_residencia:        c.ciudad_residencia?.nombre             || p.ciudad_residencia,
       correo:                   c.correo                               || p.correo,
       telefono:                 c.celular                               || p.telefono,
       // El proyecto se toma exclusivamente de la requisición actualmente vinculada al
@@ -417,6 +420,23 @@ export default function BaseIngresoCrud() {
   const totalPaginas = Math.max(1, Math.ceil(filteredData.length / POR_PAGINA));
   const paginatedData = filteredData.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
 
+  // Excel: las mismas columnas y en el mismo orden que la tabla (sin Acciones), con todos
+  // los registros que dejan la búsqueda y el filtro de estado, no solo la página visible.
+  const hojaExportar = () => ({
+    nombre: 'Base de Ingreso',
+    filas: filteredData.map((r, i) => ({ ...r, _item: i + 1 })),
+    columnas: [
+      { titulo: '#',               tipo: 'entero', valor: r => r._item, ancho: 6 },
+      { titulo: 'Documento',       tipo: 'texto',  valor: r => r.documento_identificacion, ancho: 16 },
+      { titulo: 'Nombre completo', tipo: 'texto',  valor: r => r.nombre_completo, ancho: 32 },
+      { titulo: 'Cargo',           tipo: 'texto',  valor: r => r.cargo, ancho: 28 },
+      { titulo: 'Empresa',         tipo: 'texto',  valor: r => r.empresa, ancho: 22 },
+      { titulo: 'Fecha ingreso',   tipo: 'fecha',  valor: r => r.fecha_programacion_ingreso },
+      { titulo: 'Jefe Inmediato',  tipo: 'texto',  valor: r => r.lider_inmediato, ancho: 28 },
+      { titulo: 'Estado',          tipo: 'texto',  valor: r => r.estado ? r.estado.charAt(0).toUpperCase() + r.estado.slice(1) : null },
+    ],
+  });
+
   const candidatoOptions = candidates
     .filter(c => c.aval === true)
     .map(c => ({
@@ -450,6 +470,7 @@ export default function BaseIngresoCrud() {
           />
         </div>
         <div style={{ display: 'flex', gap: 10 }}>
+          <BotonExportar hoja={hojaExportar} nombre="Base_de_Ingreso" disabled={loading || !filteredData.length} />
           <button style={S.btnSecondary} onClick={handleSync}>Actualizar</button>
           {puede.crear && <button style={S.btnPrimary} onClick={() => handleOpenModal('create')}>+ Nuevo ingreso</button>}
         </div>
@@ -563,7 +584,8 @@ export default function BaseIngresoCrud() {
               <label style={S.sectionLabel}>Datos laborales</label>
               <div className="form-grid" style={{ ...S.grid3, marginBottom: 18 }}>
                 <Field label={etiquetaReq("Cargo", "cargo")} k="cargo" opts={form.cargo && !cargosCatalogo.includes(form.cargo) ? [form.cargo, ...cargosCatalogo] : cargosCatalogo} form={form} onChange={set} disabled={modalMode === 'view' || deRequisicion.cargo} />
-                <Field label="Ciudad" k="ciudad" form={form} onChange={set} disabled={modalMode === 'view'} />
+                <Field label="Ciudad donde labora" k="ciudad" form={form} onChange={set} disabled={modalMode === 'view'} />
+                <Field label="Ciudad de residencia" k="ciudad_residencia" form={form} onChange={set} disabled={modalMode === 'view'} />
                 <Field label={etiquetaReq("Empresa", "empresa")} k="empresa" form={form} onChange={set} disabled={modalMode === 'view' || deRequisicion.empresa} />
                 <Field label={etiquetaReq("Proyecto", "proyecto")} k="proyecto" form={form} onChange={set} disabled={modalMode === 'view' || deRequisicion.proyecto} />
                 <Field label="Teléfono" k="telefono" form={form} onChange={set} disabled={modalMode === 'view'} />

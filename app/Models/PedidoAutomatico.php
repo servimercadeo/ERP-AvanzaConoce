@@ -13,6 +13,7 @@ class PedidoAutomatico extends Model
     protected $fillable = [
         'codigo',
         'contrato_id',
+        'automatico',
         'pedido_global_id',
         'empleado_id',
         'sede_id',
@@ -26,6 +27,7 @@ class PedidoAutomatico extends Model
 
     protected $casts = [
         'fecha_pedido'        => 'date',
+        'automatico'          => 'boolean',
         'recibido_pedidos'    => 'boolean',
         'prendas_sin_definir' => 'array',
     ];
@@ -82,7 +84,11 @@ class PedidoAutomatico extends Model
         'SYM TIGO HOME'    => ['SYM ADMINISTRATIVO'],
     ];
 
-    /** Marca (al inicio de las notas) de los pedidos creados por DotacionAutoPedidoService. */
+    /**
+     * Inicio de las notas de los pedidos creados por DotacionAutoPedidoService. Solo es texto
+     * para quien lo lee: el pedido automático se reconoce por la columna `automatico`, porque
+     * las notas se pueden editar.
+     */
     public const NOTA_AUTOMATICO = 'Generado automáticamente';
 
     public static function proyectoInventarioDe(?string $proyectoContrato): ?string

@@ -76,6 +76,7 @@ class BaseIngresoController extends Controller
             'nombre_completo'            => 'required|string|max:200',
             'cargo'                      => 'nullable|string|max:150',
             'ciudad'                     => 'nullable|string|max:120',
+            'ciudad_residencia'          => 'nullable|string|max:150',
             'empresa'                    => 'nullable|string|max:150',
             'proyecto'                   => 'nullable|string|max:150',
             'telefono'                   => 'nullable|string|max:20',
@@ -152,6 +153,7 @@ class BaseIngresoController extends Controller
             'nombre_completo'            => 'sometimes|required|string|max:200',
             'cargo'                      => 'nullable|string|max:150',
             'ciudad'                     => 'nullable|string|max:120',
+            'ciudad_residencia'          => 'nullable|string|max:150',
             'empresa'                    => 'nullable|string|max:150',
             'proyecto'                   => 'nullable|string|max:150',
             'telefono'                   => 'nullable|string|max:20',
@@ -317,7 +319,7 @@ class BaseIngresoController extends Controller
     {
         $existingIds = BaseIngreso::whereNotNull('candidato_id')->pluck('candidato_id')->toArray();
 
-        $candidatos = \App\Models\Candidato::with(['requisicion.cargo', 'requisicion.proyecto', 'requisicion.empresa', 'requisicion.empleador', 'ciudad'])
+        $candidatos = \App\Models\Candidato::with(['requisicion.cargo', 'requisicion.proyecto', 'requisicion.empresa', 'requisicion.empleador', 'ciudad', 'ciudadResidencia'])
             ->where('pruebas', true)
             ->where('aval', true)
             ->whereNotIn('id', $existingIds)
@@ -397,6 +399,7 @@ class BaseIngresoController extends Controller
                 'nombre_completo'            => $c->nombres,
                 'cargo'                      => $req ? ($req->cargo ? $req->cargo->nombre : null) : null,
                 'ciudad'                     => $c->ciudad ? $c->ciudad->nombre : ($req && $req->ciudad ? $req->ciudad->nombre : null),
+                'ciudad_residencia'          => $c->ciudadResidencia?->nombre,
                 'empresa'                    => $req ? ($req->empresa ? $req->empresa->nombre : null) : null,
                 'proyecto'                   => $req && $req->proyecto ? $req->proyecto->nombre : null,
                 'telefono'                   => $c->celular,

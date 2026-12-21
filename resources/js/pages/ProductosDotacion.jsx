@@ -11,7 +11,8 @@ import { filaExportInventario, leerFilaImportInventario } from '../utils/dotacio
 
 const POR_PAGINA = 50;
 
-const GENEROS     = ['Masculino', 'Femenino'];
+// N/A: prendas que se asignan a cualquier persona sin importar su género (carnet, gorra...).
+const GENEROS     = ['Masculino', 'Femenino', 'N/A'];
 const TALLAS_ROPA = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', 'XXL', 'XXXL', '6 (XS)', '8 (S)', '10 (M)', '12 (L)', '14 (XL)', '16 (2XL)', '18 (3XL)', '20 (4XL)'];
 const TALLAS_JEAN = ['4', '6', '8', '10', '12', '14', '16', '18', '20', '22', '24', '26', '28', '30', '32', '34', '36', '38', '40', '42', '44', '46', '48'];
 const TALLAS_TENIS = ['34', '35', '36', '37', '38', '39', '40', '41', '42', '43', '44', '45', '46'];

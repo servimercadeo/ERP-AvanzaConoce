@@ -75,7 +75,7 @@ class EmpleadoController extends Controller
             ->keyBy('identificacion');
 
         $ciudadCandidatoPorCedula = DB::table('candidatos')
-            ->join('ciudades', 'candidatos.ciudad_id', '=', 'ciudades.id')
+            ->join('ciudades', 'candidatos.ciudad_residencia_id', '=', 'ciudades.id')
             ->whereIn('candidatos.identificacion', $cedulas)
             ->orderBy('candidatos.id')
             ->select('candidatos.identificacion', 'ciudades.nombre as ciudad')
@@ -86,7 +86,7 @@ class EmpleadoController extends Controller
         $baseIngresosPorCedula = DB::table('base_ingresos')
             ->join('candidatos', 'base_ingresos.candidato_id', '=', 'candidatos.id')
             ->whereIn('candidatos.identificacion', $cedulas)
-            ->select('candidatos.identificacion', 'base_ingresos.ciudad', 'base_ingresos.salario_basico', 'base_ingresos.created_at')
+            ->select('candidatos.identificacion', 'base_ingresos.ciudad_residencia', 'base_ingresos.salario_basico', 'base_ingresos.created_at')
             ->get()
             ->groupBy('identificacion');
 
@@ -112,10 +112,11 @@ class EmpleadoController extends Controller
                 $candidato = $candidatosPorCedula->get($cedula);
                 $baseIngresoRows = $baseIngresosPorCedula->get($cedula);
 
-                // 1. respuestas_ingresos → 2. candidatos (join ciudades) → 3. base_ingresos
+                // Ciudad de residencia: 1. respuestas_ingresos → 2. la que registró el candidato
+                // → 3. base_ingresos. Nunca la ciudad donde labora (candidatos.ciudad_id).
                 $user->ciudad = $respuesta?->ciudad
                     ?: $ciudadCandidatoPorCedula->get($cedula)?->ciudad
-                    ?: $baseIngresoRows?->first()?->ciudad;
+                    ?: $baseIngresoRows?->first()?->ciudad_residencia;
 
                 // Género: usar users.genero si es un valor reconocido; si no, el de candidatos
                 if (!in_array($user->genero, $generosValidos)) {

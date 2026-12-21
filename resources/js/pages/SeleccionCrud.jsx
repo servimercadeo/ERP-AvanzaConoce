@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import api from '../api/axios';
 import { SearchableSelect, FilterDropdown } from '../components/SearchableSelect';
 import { IconEye, IconEdit, IconClose } from '../components/Icons';
+import BotonExportar from '../components/BotonExportar';
 
 /* ── Helpers ────────────────────────────────────────────────────────── */
 const today = () => new Date().toISOString().slice(0, 10);
@@ -283,6 +284,24 @@ export default function SeleccionCrud() {
   const totalP   = Math.max(1, Math.ceil(filtered.length / PER));
   const paged    = filtered.slice((page - 1) * PER, page * PER);
 
+  // Excel: las mismas columnas y en el mismo orden que la tabla (sin Acciones), con todos
+  // los registros que dejan los filtros, no solo la página visible.
+  const hojaExportar = () => ({
+    nombre: 'Proceso de Selección',
+    filas: filtered.map((r, i) => ({ ...r, _item: i + 1 })),
+    columnas: [
+      { titulo: 'Item',            tipo: 'entero', valor: r => r._item, ancho: 8 },
+      { titulo: 'Nro. ID proceso', tipo: 'texto',  valor: r => r.nro_identificacion_proceso },
+      { titulo: 'Estado',          tipo: 'texto',  valor: r => r.estado },
+      { titulo: 'Cargo requerido', tipo: 'texto',  valor: r => r.cargo?.nombre, ancho: 30 },
+      { titulo: 'Vacantes',        tipo: 'texto',  valor: r => `${r.vacantes_cubiertas ?? 0} / ${r.requeridas ?? 1}` },
+      { titulo: 'Fecha solicitud', tipo: 'fecha',  valor: r => r.fecha_solicitud },
+      { titulo: 'Proyecto',        tipo: 'texto',  valor: r => r.proyecto?.nombre, ancho: 24 },
+      { titulo: 'Tipo solicitud',  tipo: 'texto',  valor: r => r.tipo_solicitud, ancho: 18 },
+      { titulo: 'Ciudad',          tipo: 'texto',  valor: r => r.ciudad?.nombre, ancho: 20 },
+    ],
+  });
+
   const copyFormLink = (row) => {
     if (!row.registro_token) {
       alert('Esta requisición no tiene token. Ábrela y guárdala para generarlo automáticamente.');
@@ -347,6 +366,7 @@ export default function SeleccionCrud() {
           {hayFiltros && <button style={S.btnLimpiar} onClick={limpiarFiltros}>Quitar filtros</button>}
         </div>
         <div style={S.row}>
+          <BotonExportar hoja={hojaExportar} nombre="Proceso_de_Seleccion" disabled={loadingData || !filtered.length} style={{ height: 40, padding: '0 16px', fontSize: '0.88rem' }} />
           {puede.crear && <button style={S.btnPrimary} onClick={() => openModal('create')}>+ Nueva requisición</button>}
         </div>
       </div>

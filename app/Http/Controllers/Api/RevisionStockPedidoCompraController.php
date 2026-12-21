@@ -41,6 +41,7 @@ class RevisionStockPedidoCompraController extends Controller
         $filaSedePedida = ($tipoProductoId && $sedePedida)
             ? InventarioProducto::where('tipo_producto_id', $tipoProductoId)
                 ->where('sede_id', $sedePedida->id)
+                ->deTalla($item->talla)
                 ->first()
             : null;
 
@@ -50,6 +51,7 @@ class RevisionStockPedidoCompraController extends Controller
         $filasExistentes = $tipoProductoId
             ? InventarioProducto::where('tipo_producto_id', $tipoProductoId)
                 ->where('sede_id', '!=', $sedePedida?->id)
+                ->deTalla($item->talla)
                 ->get()
                 ->keyBy('sede_id')
             : collect();
@@ -73,7 +75,9 @@ class RevisionStockPedidoCompraController extends Controller
 
         return [
             'item_id'           => $item->id,
-            'producto'          => $item->tipoProducto?->nombre ?? $item->producto,
+            'producto'          => $item->descripcion(),
+            'genero'            => $item->genero,
+            'talla'             => $item->talla,
             'cantidad'          => $item->cantidad,
             'estado_revision'   => $item->estado_revision,
             'observacion'       => $item->observacion,
@@ -111,6 +115,7 @@ class RevisionStockPedidoCompraController extends Controller
                 // para forzar al usuario a usar un traslado o enviar a Compras.
                 $filaSedePedida = InventarioProducto::where('tipo_producto_id', $pedidoCompraItem->tipo_producto_id)
                     ->where('sede_id', $sedePedida->id)
+                    ->deTalla($pedidoCompraItem->talla)
                     ->lockForUpdate()
                     ->first();
 
@@ -183,6 +188,10 @@ class RevisionStockPedidoCompraController extends Controller
                 if ($origen->sede_id === $sedePedida->id) {
                     throw new InvalidArgumentException('La sede de origen no puede ser la misma sede pedida.');
                 }
+                if ((int) $origen->tipo_producto_id !== (int) $pedidoCompraItem->tipo_producto_id
+                    || !InventarioProducto::whereKey($origen->id)->deTalla($pedidoCompraItem->talla)->exists()) {
+                    throw new InvalidArgumentException('El origen del traslado debe ser el mismo producto y la misma talla del pedido.');
+                }
                 if ($origen->cantidad < $data['cantidad']) {
                     throw new InvalidArgumentException("Solo hay {$origen->cantidad} disponibles en esa sede.");
                 }
@@ -192,7 +201,7 @@ class RevisionStockPedidoCompraController extends Controller
                     'pedido_compra_item_id'         => $pedidoCompraItem->id,
                     'inventario_producto_origen_id' => $origen->id,
                     'sede_destino_id'                => $sedePedida->id,
-                    'producto'                       => $pedidoCompraItem->tipoProducto?->nombre ?? $pedidoCompraItem->producto,
+                    'producto'                       => $pedidoCompraItem->descripcion(),
                     'cantidad'                       => $data['cantidad'],
                     'estado'                         => 'Pendiente Aprobación',
                     'solicitado_por'                 => $request->user()?->name ?? 'Sistema',
@@ -239,6 +248,7 @@ class RevisionStockPedidoCompraController extends Controller
                         $origen = InventarioProducto::lockForUpdate()->find($traslado->inventario_producto_origen_id);
                         $destino = InventarioProducto::where('tipo_producto_id', $pedidoCompraItem->tipo_producto_id)
                             ->where('sede_id', $traslado->sede_destino_id)
+                            ->when($origen, fn ($q) => $q->where('talla', $origen->talla))
                             ->lockForUpdate()
                             ->first();
 
@@ -280,6 +290,7 @@ class RevisionStockPedidoCompraController extends Controller
                 if ($pedidoCompraItem->tipo_producto_id && $sedePedida) {
                     $filaSedePedida = InventarioProducto::where('tipo_producto_id', $pedidoCompraItem->tipo_producto_id)
                         ->where('sede_id', $sedePedida->id)
+                        ->deTalla($pedidoCompraItem->talla)
                         ->lockForUpdate()
                         ->first();
 

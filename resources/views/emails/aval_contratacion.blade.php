@@ -18,12 +18,11 @@
 
 <p class="greeting">
   Buenos días,<br><br>
-  Espero que estés muy bien, agradezco tu colaboración con la gestión de esta contratación
-  @if($baseIngreso?->fecha_programacion_ingreso)
-    con fecha tentativa de ingreso {{ \Carbon\Carbon::parse($baseIngreso->fecha_programacion_ingreso)->format('d/m/Y') }}.
-  @else
-    .
-  @endif
+  @php
+    $ciudadLabora = $candidato->ciudad?->nombre ?? $candidato->requisicion?->ciudad?->nombre;
+    $fechaIngreso = $baseIngreso?->fecha_programacion_ingreso ?? $candidato->fecha_programacion_ingreso;
+  @endphp
+  Espero que estés muy bien. Agradezco tu colaboración con la gestión de esta contratación{{ $ciudadLabora ? ' para laborar en ' . $ciudadLabora : '' }}{{ $fechaIngreso ? ', con fecha tentativa de ingreso ' . \Carbon\Carbon::parse($fechaIngreso)->format('d/m/Y') : '' }}.
 </p>
 
 <table>
@@ -33,7 +32,8 @@
       <th>NÚMERO DE DOCUMENTO DE IDENTIFICACIÓN</th>
       <th>NOMBRE COMPLETO</th>
       <th>CARGO</th>
-      <th>CIUDAD</th>
+      <th>CIUDAD DONDE LABORA</th>
+      <th>CIUDAD DE RESIDENCIA</th>
       <th>EMPRESA</th>
       <th>PROYECTO</th>
       <th>TELÉFONO DE CONTACTO</th>
@@ -63,8 +63,10 @@
       <td>{{ $candidato->nombres }}</td>
       {{-- Cargo --}}
       <td>{{ $candidato->requisicion?->cargo?->nombre ?? '-' }}</td>
-      {{-- Ciudad --}}
-      <td>{{ $candidato->ciudad?->nombre ?? '-' }}</td>
+      {{-- Ciudad donde labora --}}
+      <td>{{ $ciudadLabora ?? '-' }}</td>
+      {{-- Ciudad de residencia (la que registró el candidato) --}}
+      <td>{{ $candidato->ciudadResidencia?->nombre ?? '-' }}</td>
       {{-- Empresa --}}
       <td>{{ $candidato->requisicion?->empresa?->nombre ?? '-' }}</td>
       {{-- Proyecto --}}

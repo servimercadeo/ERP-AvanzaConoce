@@ -77,7 +77,7 @@ class PedidosGlobalesYCronogramaTest extends TestCase
         $otroProyecto = $this->pedidoActivo('DIRECTV');
         $otraRegional = $this->pedidoActivo('TIGO HOME', DB::table('regionales')->where('nombre', 'COSTA')->value('id'));
 
-        $r = $this->postJson('/api/pedidos-globales', ['proyecto' => 'TIGO HOME', 'notas' => 'Lote 1'])
+        $r = $this->postJson('/api/pedidos-globales', ['proyecto' => 'TIGO HOME', 'regional_id' => $this->regionalEjeCafetero, 'notas' => 'Lote 1'])
             ->assertCreated()->assertJsonPath('total', 2);
 
         $globalId = $r->json('global.id');
@@ -86,6 +86,71 @@ class PedidosGlobalesYCronogramaTest extends TestCase
         $this->assertSame('Completado', $b->fresh()->estado);
         $this->assertSame('Activo', $otroProyecto->fresh()->estado);
         $this->assertNull($otraRegional->fresh()->pedido_global_id);
+    }
+
+    public function test_sin_regional_el_global_toma_todas_las_regionales_del_proyecto(): void
+    {
+        $andina = DB::table('regionales')->where('nombre', 'ANDINA')->value('id')
+            ?? DB::table('regionales')->insertGetId(['nombre' => 'ANDINA', 'created_at' => now(), 'updated_at' => now()]);
+        $costa = DB::table('regionales')->where('nombre', 'COSTA')->value('id');
+
+        $a = $this->pedidoActivo('TIGO HOME', $andina);
+        $b = $this->pedidoActivo('TIGO HOME', $costa);
+        $otroProyecto = $this->pedidoActivo('DIRECTV', $andina);
+
+        $r = $this->postJson('/api/pedidos-globales', ['proyecto' => 'TIGO HOME'])
+            ->assertCreated()->assertJsonPath('total', 2);
+
+        $global = \App\Models\PedidoGlobal::find($r->json('global.id'));
+        $this->assertNull($global->regional_id, 'Con pedidos de varias regionales el global queda sin regional.');
+        $this->assertSame($global->id, $a->fresh()->pedido_global_id);
+        $this->assertSame($global->id, $b->fresh()->pedido_global_id);
+        $this->assertSame('Activo', $otroProyecto->fresh()->estado);
+    }
+
+    public function test_con_una_sola_regional_el_global_la_guarda(): void
+    {
+        $costa = DB::table('regionales')->where('nombre', 'COSTA')->value('id');
+        $this->pedidoActivo('TIGO HOME', $costa);
+
+        $id = $this->postJson('/api/pedidos-globales', ['proyecto' => 'TIGO HOME'])->assertCreated()->json('global.id');
+
+        $this->assertSame($costa, \App\Models\PedidoGlobal::find($id)->regional_id);
+    }
+
+    public function test_solo_se_agrupan_los_pedidos_escogidos_y_el_resto_sigue_en_proceso(): void
+    {
+        $a = $this->pedidoActivo('TIGO HOME');
+        $conNovedad = $this->pedidoActivo('TIGO HOME');
+        $c = $this->pedidoActivo('TIGO HOME');
+
+        $this->postJson('/api/pedidos-globales', ['proyecto' => 'TIGO HOME', 'pedido_ids' => [$a->id, $c->id]])
+            ->assertCreated()->assertJsonPath('total', 2);
+
+        $this->assertSame('Completado', $a->fresh()->estado);
+        $this->assertSame('Completado', $c->fresh()->estado);
+        $this->assertSame('Activo', $conNovedad->fresh()->estado);
+        $this->assertNull($conNovedad->fresh()->pedido_global_id);
+
+        // Más tarde se aprueba el que tenía la novedad, en otro global.
+        $this->postJson('/api/pedidos-globales', ['proyecto' => 'TIGO HOME', 'pedido_ids' => [$conNovedad->id]])
+            ->assertCreated()->assertJsonPath('total', 1);
+        $this->assertSame('Completado', $conNovedad->fresh()->estado);
+    }
+
+    public function test_no_se_puede_escoger_un_pedido_de_otro_proyecto_ni_uno_ya_agrupado(): void
+    {
+        $propio = $this->pedidoActivo('TIGO HOME');
+        $ajeno = $this->pedidoActivo('DIRECTV');
+
+        $this->postJson('/api/pedidos-globales', ['proyecto' => 'TIGO HOME', 'pedido_ids' => [$propio->id, $ajeno->id]])
+            ->assertStatus(422);
+        $this->assertDatabaseCount('pedidos_globales', 0);
+        $this->assertSame('Activo', $propio->fresh()->estado);
+        $this->assertSame('Activo', $ajeno->fresh()->estado);
+
+        $this->postJson('/api/pedidos-globales', ['proyecto' => 'TIGO HOME', 'pedido_ids' => [$propio->id]])->assertCreated();
+        $this->postJson('/api/pedidos-globales', ['proyecto' => 'TIGO HOME', 'pedido_ids' => [$propio->id]])->assertStatus(422);
     }
 
     public function test_un_pedido_ya_agrupado_no_entra_en_un_segundo_global(): void

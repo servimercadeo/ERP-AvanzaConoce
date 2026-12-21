@@ -434,7 +434,10 @@ export default function ComprasCrud() {
                                     <tbody>
                                         {(verTarget.items ?? []).map((it, idx) => (
                                             <tr key={idx} style={{ borderBottom: '1px solid var(--border)' }}>
-                                                <td style={{ padding: '8px 12px', fontWeight: 600 }}>{it.producto}</td>
+                                                <td style={{ padding: '8px 12px', fontWeight: 600 }}>
+                                                    {/* Dotación de oficina: con género y talla. */}
+                                                    {it.talla ? `${it.producto} · ${it.genero} · T:${it.talla}` : it.producto}
+                                                </td>
                                                 <td style={{ padding: '8px 12px', textAlign: 'center', fontWeight: 800 }}>{it.cantidad}</td>
                                             </tr>
                                         ))}

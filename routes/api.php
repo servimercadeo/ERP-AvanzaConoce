@@ -127,11 +127,12 @@ Route::post('/candidatos/registro', function (Request $request) {
     $requisicionId = null;
     $sedeRequisicion = null;
     $fechaIngresoRequisicion = null;
+    $ciudadRequisicion = null;
     if (!empty($data['token'])) {
         $req = DB::table('requisiciones')
             ->leftJoin('sedes', 'requisiciones.sede_id', '=', 'sedes.id')
             ->where('requisiciones.registro_token', $data['token'])
-            ->select('requisiciones.id', 'requisiciones.estado', 'requisiciones.fecha_ingreso', 'sedes.nombre as sede')
+            ->select('requisiciones.id', 'requisiciones.estado', 'requisiciones.fecha_ingreso', 'requisiciones.ciudad_id', 'sedes.nombre as sede')
             ->first();
         if ($req) {
             if (in_array($req->estado, ['Completada', 'Cancelada'])) {
@@ -141,6 +142,7 @@ Route::post('/candidatos/registro', function (Request $request) {
             // Lugar de trabajo y fecha de ingreso del candidato: los de la requisición.
             $sedeRequisicion = $req->sede;
             $fechaIngresoRequisicion = $req->fecha_ingreso;
+            $ciudadRequisicion = $req->ciudad_id;
         }
     }
 
@@ -155,7 +157,11 @@ Route::post('/candidatos/registro', function (Request $request) {
         'lugar_expedicion' => isset($data['lugar_expedicion']) ? mb_strtoupper(trim($data['lugar_expedicion']), 'UTF-8') : null,
         'edad'             => $data['edad'],
         'genero'           => $data['genero'] ?? null,
-        'ciudad_id'        => $data['ciudad_id'],
+        // La ciudad que elige el candidato es la de residencia y no se vuelve a tocar. La
+        // ciudad donde labora arranca con la de la requisición (o, sin ella, la misma de
+        // residencia) y es la que Selección ajusta para el aval.
+        'ciudad_residencia_id' => $data['ciudad_id'],
+        'ciudad_id'        => $ciudadRequisicion ?? $data['ciudad_id'],
         'celular'          => $data['celular'],
         'correo'           => \App\Services\IdentidadUnica::normalizarCorreo($data['correo']),
         'negocio'          => $data['negocio'] ?? null,
@@ -1205,7 +1211,14 @@ Route::get('/registro-nuevos-ingresos/prefill', function (Request $request) {
             'apellidos' => $apellidos,
             'correo'    => $ingreso->correo ?? '',
             'celular'   => $ingreso->telefono ?? '',
-            'ciudad'    => strtoupper($ingreso->ciudad ?? ''),
+            // "Ciudad de Residencia" del formulario: la que registró el candidato, nunca
+            // la ciudad donde labora (base_ingresos.ciudad).
+            'ciudad'    => mb_strtoupper(
+                $ingreso->ciudad_residencia
+                    ?? \App\Models\Candidato::with('ciudadResidencia')->find($ingreso->candidato_id)?->ciudadResidencia?->nombre
+                    ?? '',
+                'UTF-8'
+            ),
             'empresa'   => \App\Services\EmpresaDelProceso::deCedula($cedula),
         ]);
     } catch (\Exception) {

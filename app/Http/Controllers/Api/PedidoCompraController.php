@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Aliado;
 use App\Models\PedidoCompra;
+use App\Models\PedidoCompraItem;
 use App\Models\TipoProducto;
 use App\Models\User;
 use App\Services\ActaPedidoCompraService;
@@ -89,7 +90,10 @@ class PedidoCompraController extends Controller
             'items'                    => 'required|array|min:1',
             'items.*.tipo_producto_id' => 'required|exists:tipos_producto,id',
             'items.*.cantidad'         => 'required|integer|min:1',
+            'items.*.genero'           => 'nullable|string|max:20',
+            'items.*.talla'            => 'nullable|string|max:50',
         ]);
+        $this->validarTallas($data['items']);
 
         // Un aliado (o técnico de aliado) solo pide a nombre de su aliado.
         $user = $request->user();
@@ -151,7 +155,12 @@ class PedidoCompraController extends Controller
             'items'                    => 'sometimes|array|min:1',
             'items.*.tipo_producto_id' => 'required_with:items|exists:tipos_producto,id',
             'items.*.cantidad'         => 'required_with:items|integer|min:1',
+            'items.*.genero'           => 'nullable|string|max:20',
+            'items.*.talla'            => 'nullable|string|max:50',
         ]);
+        if (array_key_exists('items', $data)) {
+            $this->validarTallas($data['items']);
+        }
 
         // El check "Enviar a Compras" solo se puede activar cuando la revisión de
         // stock ya concluyó, para al menos una prenda, que no hay existencias en
@@ -237,13 +246,50 @@ class PedidoCompraController extends Controller
     private function resolverItems(array $items): array
     {
         $tipos = TipoProducto::whereIn('id', array_column($items, 'tipo_producto_id'))
-            ->get(['id', 'nombre'])
+            ->get(['id', 'nombre', 'categoria'])
             ->keyBy('id');
 
-        return array_map(fn ($item) => [
-            'tipo_producto_id' => $item['tipo_producto_id'],
-            'producto'         => $tipos->get($item['tipo_producto_id'])?->nombre ?? 'Producto',
-            'cantidad'         => $item['cantidad'],
-        ], $items);
+        return array_map(function ($item) use ($tipos) {
+            $tipo = $tipos->get($item['tipo_producto_id']);
+            $esDotacion = $tipo?->categoria === PedidoCompraItem::CATEGORIA_DOTACION;
+
+            return [
+                'tipo_producto_id' => $item['tipo_producto_id'],
+                'producto'         => $tipo?->nombre ?? 'Producto',
+                // Solo la dotación lleva género y talla.
+                'genero'           => $esDotacion ? ($item['genero'] ?? null) : null,
+                'talla'            => $esDotacion ? ($item['talla'] ?? null) : null,
+                'cantidad'         => $item['cantidad'],
+            ];
+        }, $items);
+    }
+
+    /**
+     * Un producto de Dotación se pide con género y una talla de ese género (ver
+     * PedidoCompraItem::TALLAS_POR_GENERO). Los demás productos no llevan talla.
+     */
+    private function validarTallas(array $items): void
+    {
+        $dotacion = TipoProducto::whereIn('id', array_column($items, 'tipo_producto_id'))
+            ->where('categoria', PedidoCompraItem::CATEGORIA_DOTACION)
+            ->pluck('nombre', 'id');
+
+        $errores = [];
+        foreach ($items as $i => $item) {
+            $nombre = $dotacion->get($item['tipo_producto_id']);
+            if ($nombre === null) {
+                continue;
+            }
+            $tallas = PedidoCompraItem::TALLAS_POR_GENERO[$item['genero'] ?? ''] ?? null;
+            if ($tallas === null) {
+                $errores["items.{$i}.genero"] = "{$nombre}: elige el género (Masculino, Femenino o N/A).";
+            } elseif (!in_array($item['talla'] ?? null, $tallas, true)) {
+                $errores["items.{$i}.talla"] = "{$nombre}: la talla debe ser una de " . implode(', ', $tallas) . '.';
+            }
+        }
+
+        if ($errores) {
+            throw \Illuminate\Validation\ValidationException::withMessages($errores);
+        }
     }
 }

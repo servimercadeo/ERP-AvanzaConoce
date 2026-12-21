@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useDebounce } from "../hooks/useDebounce";
+import BotonExportar from "../components/BotonExportar";
 import api from "../api/axios";
 import { useAcciones } from "../hooks/useAcciones";
 import {
@@ -88,7 +89,8 @@ const MOCK_OPTS = {
     ],
 };
 
-// Ciudad del candidato (la que se llena en su formulario); si no la tiene, la de su requisición.
+// Ciudad donde labora el candidato; si no la tiene, la de su requisición. La de residencia
+// va aparte (ciudad_residencia_id).
 const ciudadCandidato = (c) => c.ciudad?.nombre || c.requisicion?.ciudad?.nombre || "";
 
 export default function CandidatosCrud() {
@@ -115,6 +117,7 @@ export default function CandidatosCrud() {
         correo: "",
         celular: "",
         ciudad_id: "",
+        ciudad_residencia_id: "",
         tipo_documento: "Cédula de Ciudadanía",
         identificacion: "",
         fecha_expedicion: "",
@@ -216,6 +219,13 @@ export default function CandidatosCrud() {
         ).filter(
             (c, i, arr) => arr.findIndex((x) => x.correo === c.correo) === i,
         );
+    // Contactos de una regional del empleador, más los de "Todo a nivel nacional".
+    const contactosDeRegional = (contactos, regional) =>
+        contactos.filter(
+            (c) =>
+                c.regional?.nombre === regional ||
+                c.regional?.nombre === "TODO A NIVEL NACIONAL",
+        );
     // Empleadores directos que admite la empresa de la requisición del candidato.
     const directosParaCandidato = (candidate) =>
         empleadoresAval.filter(
@@ -232,15 +242,37 @@ export default function CandidatosCrud() {
             const directos = directosParaCandidato(candidate);
             if (directos.length === 1) empleadorId = String(directos[0].id);
         }
+        if (tipo === "Directa") {
+            return {
+                tipo,
+                empleadorId,
+                regional: "",
+                // Directa: todos los contactos del empleador.
+                correos: empleadorId
+                    ? contactosDe(empleadorId).map((c) => c.correo)
+                    : [],
+            };
+        }
+        // Indirecta: el aval va a la oficina de la temporal donde se labora, así que se
+        // preselecciona la regional de la requisición si el empleador tiene contactos en
+        // ella (Selección puede cambiarla). Sin coincidencia queda vacía para elegirla.
+        const contactos =
+            empleadoresAval.find((e) => String(e.id) === String(empleadorId))
+                ?.contactos ?? [];
+        const regionalReq = candidate?.requisicion?.regional?.nombre || "";
+        const regional =
+            empleadorId &&
+            regionalReq &&
+            contactos.some((c) => c.regional?.nombre === regionalReq)
+                ? regionalReq
+                : "";
         return {
             tipo,
             empleadorId,
-            regional: "",
-            // Directa: todos los contactos del empleador; Indirecta: los de la regional elegida.
-            correos:
-                tipo === "Directa" && empleadorId
-                    ? contactosDe(empleadorId).map((c) => c.correo)
-                    : [],
+            regional,
+            correos: regional
+                ? contactosDeRegional(contactos, regional).map((c) => c.correo)
+                : [],
         };
     };
     const loadingData = _lc || _lr || _lk;
@@ -409,6 +441,7 @@ export default function CandidatosCrud() {
             correo: "",
             celular: "",
             ciudad_id: "",
+            ciudad_residencia_id: "",
             tipo_documento: "Cédula de Ciudadanía",
             identificacion: "",
             fecha_expedicion: "",
@@ -434,6 +467,8 @@ export default function CandidatosCrud() {
         return {
             lugar_trabajo: r?.sede?.nombre ?? "",
             fecha_programacion_ingreso: r?.fecha_ingreso ?? "",
+            // Ciudad donde labora = Ciudad de operación de la requisición.
+            ciudad_id: r?.ciudad_id ? String(r.ciudad_id) : "",
         };
     };
     const conDatosDeRequisicion = (c) => {
@@ -450,6 +485,8 @@ export default function CandidatosCrud() {
             ...c,
             ...interviewDateFrom(c.fecha_postulacion),
             ...conDatosDeRequisicion(c),
+            // Solo de la pantalla (el servidor lo ignora): bloquea la residencia ya registrada.
+            _residenciaRegistrada: !!c.ciudad_residencia_id,
         });
         setNewDocFile(null);
         setDocsLoading(true);
@@ -827,6 +864,25 @@ export default function CandidatosCrud() {
         );
     }, [candidates, debouncedSearch]);
 
+    // Excel: las mismas columnas y en el mismo orden que la tabla (sin Acciones), con los
+    // candidatos que deja la búsqueda.
+    const hojaExportar = () => ({
+        nombre: "Candidatos",
+        filas: filteredCandDetail,
+        columnas: [
+            { titulo: "Nombres", tipo: "texto", valor: (c) => c.nombres, ancho: 32 },
+            { titulo: "Identificación", tipo: "texto", valor: (c) => c.identificacion, ancho: 16 },
+            { titulo: "Correo electrónico", tipo: "texto", valor: (c) => c.correo, ancho: 30 },
+            { titulo: "Celular", tipo: "texto", valor: (c) => c.celular, ancho: 14 },
+            { titulo: "Ciudad donde labora", tipo: "texto", valor: (c) => ciudadCandidato(c), ancho: 20 },
+            { titulo: "Proyecto", tipo: "texto", valor: (c) => c.requisicion?.proyecto?.nombre, ancho: 22 },
+            { titulo: "Requisición", tipo: "texto", valor: (c) => c.requisicion?.nro_identificacion_proceso },
+            { titulo: "Estado proceso", tipo: "texto", valor: (c) => c.estado },
+            { titulo: "Pruebas psicotécnicas", tipo: "booleano", valor: (c) => !!c.pruebas },
+            { titulo: "Aval contratación", tipo: "booleano", valor: (c) => !!c.aval },
+        ],
+    });
+
     // Empleadores del tipo de vinculación elegido (los directos, solo los de la empresa de
     // la requisición). Indirecta: además sus regionales con contacto registrado, y los
     // contactos que coinciden con la regional elegida (más los de "Todo a nivel nacional",
@@ -850,11 +906,7 @@ export default function CandidatosCrud() {
     const contactosCoincidentesVinc = esDirectaVinc
         ? contactosDe(vinculacionModal.empleadorId)
         : vinculacionModal.regional
-        ? contactosEmpleadorVinc.filter(
-              (c) =>
-                  c.regional?.nombre === vinculacionModal.regional ||
-                  c.regional?.nombre === "TODO A NIVEL NACIONAL",
-          )
+        ? contactosDeRegional(contactosEmpleadorVinc, vinculacionModal.regional)
         : [];
 
     return (
@@ -898,9 +950,16 @@ export default function CandidatosCrud() {
                         style={S.searchInput}
                     />
                 </div>
-                <button style={S.btnSecondary} onClick={reload}>
-                    Actualizar
-                </button>
+                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                    <BotonExportar
+                        hoja={hojaExportar}
+                        nombre="Candidatos"
+                        disabled={loadingData || !filteredCandDetail.length}
+                    />
+                    <button style={S.btnSecondary} onClick={reload}>
+                        Actualizar
+                    </button>
+                </div>
             </div>
 
             {loadingData && (
@@ -947,7 +1006,7 @@ export default function CandidatosCrud() {
                                     Correo electrónico
                                 </th>
                                 <th style={S.candTh("left")}>Celular</th>
-                                <th style={S.candTh("left")}>Ciudad</th>
+                                <th style={S.candTh("left")}>Ciudad donde labora</th>
                                 <th style={S.candTh("left")}>Proyecto</th>
                                 <th style={S.candTh("left")}>Requisición</th>
                                 <th style={S.candTh("left")}>Estado proceso</th>
@@ -1344,8 +1403,27 @@ export default function CandidatosCrud() {
                                     }
                                     disabled={candModalMode === "view"}
                                 />
+                                {/* La residencia es la que registró el candidato: una vez guardada
+                                    no se edita aquí, para que Contratación la conserve. La ciudad
+                                    donde labora es la que ajusta Selección para el aval. */}
                                 <Field
-                                    label="Ciudad"
+                                    label="Ciudad de residencia"
+                                    k="ciudad_residencia_id"
+                                    opts={ciudadesOpts}
+                                    form={candForm}
+                                    onChange={(k) => (e) =>
+                                        setCandForm((p) => ({
+                                            ...p,
+                                            [k]: e.target.value,
+                                        }))
+                                    }
+                                    disabled={
+                                        candModalMode === "view" ||
+                                        (candModalMode === "edit" && candForm._residenciaRegistrada)
+                                    }
+                                />
+                                <Field
+                                    label="Ciudad donde labora"
                                     k="ciudad_id"
                                     opts={ciudadesOpts}
                                     form={candForm}
@@ -1426,13 +1504,14 @@ export default function CandidatosCrud() {
                                     form={candForm}
                                     onChange={(k) => (e) =>
                                         setCandForm((p) => {
-                                            // Sede y fecha de ingreso siguen a la requisición, salvo
-                                            // que se haya elegido a mano un valor distinto al de la anterior.
+                                            // Sede, fecha de ingreso y ciudad donde labora siguen a la
+                                            // requisición, salvo que se haya elegido a mano un valor
+                                            // distinto al de la anterior.
                                             const anterior = datosDeRequisicion(p.requisicion_id);
                                             const nueva = datosDeRequisicion(e.target.value);
                                             const siguen = {};
                                             for (const campo of Object.keys(nueva)) {
-                                                if (nueva[campo] && (!p[campo] || p[campo] === anterior[campo])) {
+                                                if (nueva[campo] && (!p[campo] || String(p[campo]) === String(anterior[campo]))) {
                                                     siguen[campo] = nueva[campo];
                                                 }
                                             }
@@ -3017,13 +3096,9 @@ export default function CandidatosCrud() {
                                             disabled={!vinculacionModal.empleadorId}
                                             onChange={(v) => {
                                                 const coincidentes =
-                                                    contactosEmpleadorVinc.filter(
-                                                        (c) =>
-                                                            c.regional
-                                                                ?.nombre === v ||
-                                                            c.regional
-                                                                ?.nombre ===
-                                                                "TODO A NIVEL NACIONAL",
+                                                    contactosDeRegional(
+                                                        contactosEmpleadorVinc,
+                                                        v,
                                                     );
                                                 setVinculacionModal((p) => ({
                                                     ...p,

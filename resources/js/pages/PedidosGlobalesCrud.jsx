@@ -1785,7 +1785,7 @@ export default function PedidosGlobalesCrud() {
                                                     #{g.codigo}
                                                 </span>
                                             </td>
-                                            <td>{g.regional?.nombre ?? "—"}</td>
+                                            <td>{g.regional?.nombre ?? (pedidos.some((p) => p.contrato?.regional_id) ? "Varias" : "—")}</td>
                                             <td>
                                                 {g.fecha
                                                     ? fmtDateCron(

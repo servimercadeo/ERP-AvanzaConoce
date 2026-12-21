@@ -12,7 +12,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
-const GENEROS_DOTACION = ['Masculino', 'Femenino'];
+// N/A: prendas que se asignan a cualquier persona sin importar su género (carnet, gorra...).
+const GENEROS_DOTACION = ['Masculino', 'Femenino', 'N/A'];
 
 class InventarioDotacionController extends Controller
 {
@@ -299,7 +300,7 @@ class InventarioDotacionController extends Controller
             'proyecto'     => 'required|in:' . implode(',', self::proyectosDotacion()),
             'sede_id'      => 'nullable|integer|exists:sedes,id',
             'prenda'       => 'required|string|max:150',
-            'genero'       => 'required|in:Masculino,Femenino',
+            'genero'       => 'required|in:Masculino,Femenino,N/A',
             'talla'        => 'required|string|max:10',
             'precio'       => 'nullable|integer|min:0',
             'cantidad'     => 'required|integer|min:0',
@@ -340,7 +341,7 @@ class InventarioDotacionController extends Controller
             'items.*.proyecto'     => 'required|in:' . implode(',', self::proyectosDotacion()),
             'items.*.sede_id'      => 'nullable|integer|exists:sedes,id',
             'items.*.prenda'       => 'required|string|max:150',
-            'items.*.genero'       => 'required|in:Masculino,Femenino',
+            'items.*.genero'       => 'required|in:Masculino,Femenino,N/A',
             'items.*.talla'        => 'required|string|max:10',
             'items.*.precio'       => 'nullable|integer|min:0',
             'items.*.cantidad'     => 'required|integer|min:0',
@@ -386,7 +387,7 @@ class InventarioDotacionController extends Controller
             'items.*.proyecto'     => 'required|in:' . implode(',', self::proyectosDotacion()),
             'items.*.sede_id'      => 'nullable|integer|exists:sedes,id',
             'items.*.prenda'       => 'required|string|max:150',
-            'items.*.genero'       => 'required|in:Masculino,Femenino',
+            'items.*.genero'       => 'required|in:Masculino,Femenino,N/A',
             'items.*.talla'        => 'required|string|max:10',
             'items.*.precio'       => 'nullable|integer|min:0',
             'items.*.cantidad'     => 'required|integer|min:0',

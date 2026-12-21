@@ -16,6 +16,7 @@ function ItemModal({ item, tiposProducto, sedes, empresas, esGeneral, onClose, o
         ? { tipo_producto_id: item.tipo_producto_id, sede_id: item.sede_id, talla: item.talla ?? "", empresa_id: item.empresa_id ?? "", cantidad: item.cantidad }
         : { tipo_producto_id: tiposProducto[0]?.id ?? "", sede_id: sedes[0]?.id ?? "", talla: "", empresa_id: "", cantidad: 0 });
 
+
     // "Serializado" es un check ad-hoc de esta carga (no una propiedad del producto):
     // al marcarlo, se piden tantos inputs de serial como indique "Cantidad". Al crear,
     // esos seriales son los de las unidades NUEVAS que se agregan; al editar, reemplazan

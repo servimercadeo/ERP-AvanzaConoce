@@ -80,6 +80,15 @@ class DotacionAutoPedidoService
     private array $sinDefinir = [];
 
     /**
+     * Alguna prenda quedó sin definir por un dato del empleado (género o talla), no por el
+     * inventario: con este dato pendiente el pedido se crea aunque aún no tenga prendas, para
+     * que se complete solo cuando llegue el dato (ver completarPedidosDe).
+     */
+    private bool $faltanDatosDelEmpleado = false;
+
+    private const NOTA_COMPLETADO = ' Completado con los datos del empleado.';
+
+    /**
      * Genera (si aplica) el pedido automático de dotación para un contrato recién creado,
      * según el proyecto/cargo del empleado. Se crea en estado "Activo" y descuenta el
      * inventario de inmediato (igual que un pedido manual activo); si luego se cancela o
@@ -89,13 +98,16 @@ class DotacionAutoPedidoService
      * Solo para un ingreso: contrato vigente, con formulario de ingreso (de ahí salen las
      * tallas) y sin otro contrato antes; una persona con un segundo contrato no recibe otro
      * kit, si lo necesita se le crea a mano. Devuelve null (con el motivo en $motivoSinPedido)
-     * si no aplica o si no se pudo asignar ninguna prenda: no se crean pedidos vacíos.
+     * si no aplica o si no se pudo asignar ninguna prenda por el inventario. Si lo que impide
+     * asignar las prendas es un dato del empleado (género o talla), el pedido se crea sin
+     * prendas y marcado como sin definir: si no, nadie lo volvería a generar al llegar el dato.
      */
     public function generarPedidoParaContrato(Contrato $contrato): ?PedidoAutomatico
     {
         $this->motivoSinPedido = null;
         $this->faltantes = [];
         $this->sinDefinir = [];
+        $this->faltanDatosDelEmpleado = false;
 
         if (!in_array($contrato->estado_contrato, self::ESTADOS_CON_DOTACION, true)) {
             return $this->sinPedido("el contrato está como \"{$contrato->estado_contrato}\".");
@@ -118,20 +130,24 @@ class DotacionAutoPedidoService
         }
 
         return DB::transaction(function () use ($contrato, $empleado) {
-            // Primero las prendas que sí se pueden asignar; sin ninguna no se crea el pedido.
+            // Primero las prendas que sí se pueden asignar; sin ninguna no se crea el pedido,
+            // salvo que falte un dato del empleado (queda en espera de ese dato).
             $asignables = $this->prendasAsignables($contrato, $empleado);
-            if (!$asignables) {
+            if (!$asignables && !$this->esperaDatosDelEmpleado()) {
                 return null;
             }
+            $this->motivoSinPedido = null;
 
             $pedido = PedidoAutomatico::create([
                 'codigo'       => PedidoAutomatico::generarCodigo(),
                 'contrato_id'  => $contrato->id,
+                'automatico'   => true,
                 'empleado_id'  => $contrato->empleado_id,
                 'estado'       => 'Activo',
                 'fecha_pedido' => now()->toDateString(),
-                // La bodega de la que sale el kit (la de su primera prenda).
-                'sede_id'      => $asignables[0][0]->sede_id,
+                // La bodega de la que sale el kit (la de su primera prenda, o la del proyecto si
+                // aún no tiene ninguna).
+                'sede_id'      => $asignables ? $asignables[0][0]->sede_id : $this->sedeDelKit($contrato),
                 'notas'        => PedidoAutomatico::NOTA_AUTOMATICO . ' al crear el contrato.' . $this->notaFaltantes(),
                 'prendas_sin_definir' => $this->sinDefinir ?: null,
             ]);
@@ -166,8 +182,15 @@ class DotacionAutoPedidoService
                 }
 
                 $this->agregarPrendas($pedido, $asignables, PedidoAutomatico::descuentaStock($pedido->estado));
+                // La frase va una sola vez aunque el pedido se complete en varios pasos.
+                $notas = explode(' Pendiente: ', (string) $pedido->notas)[0];
+                if (!str_contains($notas, trim(self::NOTA_COMPLETADO))) {
+                    $notas .= self::NOTA_COMPLETADO;
+                }
                 $pedido->update([
-                    'notas' => explode(' Pendiente: ', (string) $pedido->notas)[0] . ' Completado con los datos del empleado.' . $this->notaFaltantes(),
+                    'notas' => $notas . $this->notaFaltantes(),
+                    // Un pedido creado sin prendas toma la bodega de la primera que recibe.
+                    'sede_id' => $pedido->sede_id ?? $asignables[0][0]->sede_id,
                     'prendas_sin_definir' => $this->sinDefinir ?: null,
                 ]);
             });
@@ -186,8 +209,9 @@ class DotacionAutoPedidoService
         $this->motivoSinPedido = null;
         $this->faltantes = [];
 
+        // Por su marca, no por las notas: quien edita las notas no lo vuelve manual.
         $pedidos = PedidoAutomatico::where('contrato_id', $contrato->id)
-            ->where('notas', 'like', PedidoAutomatico::NOTA_AUTOMATICO . '%')
+            ->where('automatico', true)
             ->lockForUpdate()
             ->get();
         $empleado = User::find($contrato->empleado_id);
@@ -207,17 +231,22 @@ class DotacionAutoPedidoService
 
             $this->faltantes = [];
             $this->sinDefinir = [];
+            $this->faltanDatosDelEmpleado = false;
             $asignables = $empleado ? $this->prendasAsignables($contrato, $empleado) : [];
-            if (!$asignables) {
+            if (!$asignables && !$this->esperaDatosDelEmpleado()) {
                 $pedido->delete();
                 $avisos[] = "El pedido {$pedido->codigo} se eliminó y sus prendas volvieron al inventario. " . $this->motivoSinPedido;
                 continue;
             }
 
             $this->agregarPrendas($pedido, $asignables, $descuenta);
+            // Las notas que escribió una persona se conservan; las automáticas se reescriben.
+            $notasAutomaticas = str_starts_with((string) $pedido->notas, PedidoAutomatico::NOTA_AUTOMATICO);
             $pedido->update([
-                'sede_id' => $asignables[0][0]->sede_id,
-                'notas' => PedidoAutomatico::NOTA_AUTOMATICO . ' y actualizado al cambiar el proyecto del contrato.' . $this->notaFaltantes(),
+                'sede_id' => $asignables ? $asignables[0][0]->sede_id : $this->sedeDelKit($contrato),
+                'notas' => $notasAutomaticas
+                    ? PedidoAutomatico::NOTA_AUTOMATICO . ' y actualizado al cambiar el proyecto del contrato.' . $this->notaFaltantes()
+                    : $pedido->notas,
                 'prendas_sin_definir' => $this->sinDefinir ?: null,
             ]);
             $avisos[] = "El pedido {$pedido->codigo} se actualizó con la dotación de {$contrato->cliente_proyecto}."
@@ -335,6 +364,7 @@ class DotacionAutoPedidoService
             Log::info("DotacionAutoPedidoService: género no registrado para el empleado, no se asigna {$descripcion}.");
             $this->faltantes[] = "{$prenda} (el empleado no tiene género Masculino o Femenino registrado)";
             $this->sinDefinir[] = $prenda;
+            $this->faltanDatosDelEmpleado = true;
             return null;
         }
 
@@ -342,16 +372,18 @@ class DotacionAutoPedidoService
             Log::info("DotacionAutoPedidoService: talla no registrada para el empleado, no se asigna {$descripcion}.");
             $this->faltantes[] = "{$prenda} (el empleado no tiene la talla registrada)";
             $this->sinDefinir[] = $prenda;
+            $this->faltanDatosDelEmpleado = true;
             return null;
         }
 
         // La misma talla puede estar escrita distinto en el inventario: "M" es "10 (M)" o "10"
         // en las prendas de mujer y "XXL" es "2XL" en varios polos.
         $tallas = InventarioDotacion::tallasEquivalentes($talla);
-        // Prendas sin talla (carnet, gorra): sirve la de cualquier género, primero la suya.
+        // Primero la del género del empleado y luego la neutra (género N/A), que sirve para
+        // cualquier persona. Prendas sin talla (carnet, gorra): sirve también la del otro género.
         $generos = mb_strtoupper($talla, 'UTF-8') === 'N/A'
-            ? [$genero, $genero === 'Masculino' ? 'Femenino' : 'Masculino']
-            : [$genero];
+            ? [$genero, 'N/A', $genero === 'Masculino' ? 'Femenino' : 'Masculino']
+            : [$genero, 'N/A'];
         $real = fn ($q) => $q->where(fn ($w) => $w->where('cantidad', '>', 0)->orWhere('stock_minimo', '>', 0)->orWhere('precio', '>', 0));
 
         foreach ($proyectos as $proyecto) {
@@ -399,8 +431,35 @@ class DotacionAutoPedidoService
         Log::info("DotacionAutoPedidoService: {$descripcion} no se maneja en talla {$talla}: no se asigna.");
         $this->faltantes[] = "{$prenda} ({$genero}) no se maneja en talla {$talla}: revisa la talla del empleado o el inventario";
         $this->sinDefinir[] = $prenda;
+        // Si la prenda existe en otras tallas, lo que hay que corregir es la talla del empleado
+        // (un dato suyo); si no existe en ninguna, es el inventario.
+        foreach ($proyectos as $proyecto) {
+            $enOtraTalla = InventarioDotacion::where('proyecto', $proyecto)->whereIn('genero', $generos)
+                ->where(fn ($w) => $w->where('cantidad', '>', 0)->orWhere('stock_minimo', '>', 0)->orWhere('precio', '>', 0))
+                ->pluck('prenda')->unique()
+                ->contains(fn ($nombre) => self::esLaPrenda($prenda, $nombre));
+            if ($enOtraTalla) {
+                $this->faltanDatosDelEmpleado = true;
+                break;
+            }
+        }
 
         return null;
+    }
+
+    /** Ninguna prenda se pudo asignar, pero es por un dato del empleado: el pedido espera ese dato. */
+    private function esperaDatosDelEmpleado(): bool
+    {
+        return $this->faltanDatosDelEmpleado && $this->sinDefinir;
+    }
+
+    /** Bodega del kit del contrato, para el pedido que aún no tiene prendas (ver bodegaDe). */
+    private function sedeDelKit(Contrato $contrato): ?int
+    {
+        $proyecto = PedidoAutomatico::proyectoInventarioDe($contrato->cliente_proyecto) ?? 'SYM ADMINISTRATIVO';
+
+        return $this->bodegaDe($proyecto)
+            ?? ($contrato->sede_id ?: ($contrato->sede ? Sede::where('nombre', $contrato->sede)->value('id') : null));
     }
 
     /**

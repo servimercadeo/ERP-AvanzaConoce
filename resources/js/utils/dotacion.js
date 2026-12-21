@@ -110,7 +110,10 @@ export function buildInventarioIndex(inventarioFlat) {
  * administrativa sale de la sede central) y, si ahí no hay, otra sede con stock suficiente.
  */
 export function lookupInventario(idx, proyecto, prenda, talla, genero, sedeId = null, cantidad = 1) {
-    const filas = tallasEquivalentes(talla).flatMap((t) => idx.get(claveInventario(proyecto, prenda, t, genero)) ?? []);
+    const buscar = (g) => tallasEquivalentes(talla).flatMap((t) => idx.get(claveInventario(proyecto, prenda, t, g)) ?? []);
+    // Si la prenda no está en el género del empleado, la neutra (N/A) sirve para cualquiera.
+    let filas = buscar(genero);
+    if (filas.length === 0 && genero) filas = buscar("N/A");
     if (filas.length === 0) return null;
     const central = proyecto === "SYM ADMINISTRATIVO" ? filas.find((f) => f.sede_nombre === SEDE_CENTRAL_ADMINISTRATIVA) : null;
     return (
@@ -195,7 +198,7 @@ export function agruparPedidosImportados(raw, { empleados, contratos, inventario
 }
 
 // ─── Importar y exportar el inventario de dotación ───────────────────────────
-const GENEROS = ["Masculino", "Femenino"];
+const GENEROS = ["Masculino", "Femenino", "N/A"];
 
 // Filas del Excel de una Orden de Compra (las calcula el servidor), en el formato del importador
 // de inventario, más la columna Pedido para asignársela al pedido que la pidió.

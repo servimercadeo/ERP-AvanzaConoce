@@ -25,8 +25,10 @@ class CandidatoController extends Controller
             'requisicion.cargo',
             'requisicion.empleador',
             'requisicion.ciudad',
+            'requisicion.regional',
             'empleador',
             'ciudad',
+            'ciudadResidencia',
             'documentos' => fn($q) => $q->whereIn('nombre', ['Hoja de vida', 'Pruebas psicotécnicas'])
                                         ->select(['id', 'candidato_id', 'nombre']),
         ]);
@@ -58,6 +60,7 @@ class CandidatoController extends Controller
             'lugar_expedicion'  => 'nullable|string|max:150',
             'edad'              => 'nullable|integer|min:14|max:100',
             'ciudad_id'         => 'nullable|exists:ciudades,id',
+            'ciudad_residencia_id' => 'nullable|exists:ciudades,id',
             'correo'            => 'required|email|max:180',
             'celular'           => 'nullable|string|max:20',
             'fecha_postulacion' => 'nullable|date',
@@ -110,12 +113,12 @@ class CandidatoController extends Controller
             ]);
         }
 
-        return response()->json($candidato->load(['requisicion.cargo', 'ciudad']), 201);
+        return response()->json($candidato->load(['requisicion.cargo', 'ciudad', 'ciudadResidencia']), 201);
     }
 
     public function show(Candidato $candidato)
     {
-        return response()->json($candidato->load(['requisicion.cargo', 'ciudad']));
+        return response()->json($candidato->load(['requisicion.cargo', 'ciudad', 'ciudadResidencia']));
     }
 
     public function update(Request $request, Candidato $candidato)
@@ -129,6 +132,7 @@ class CandidatoController extends Controller
             'lugar_expedicion'         => 'nullable|string|max:150',
             'edad'                     => 'nullable|integer|min:14|max:100',
             'ciudad_id'                => 'nullable|exists:ciudades,id',
+            'ciudad_residencia_id'     => 'nullable|exists:ciudades,id',
             'correo'                   => 'sometimes|required|email|max:180',
             'celular'                  => 'nullable|string|max:20',
             'fecha_postulacion'        => 'nullable|date',
@@ -320,6 +324,19 @@ class CandidatoController extends Controller
         $avalAntes        = $candidato->aval;
         $requisicionAntes = $candidato->requisicion_id;
 
+        // Ciudad donde labora: si se mueve el candidato a otra requisición sin indicar ciudad,
+        // pasa a la Ciudad de operación de la nueva, salvo que Selección la haya cambiado a
+        // mano (es decir, que ya no sea la de la requisición anterior).
+        if (array_key_exists('requisicion_id', $data)
+            && !array_key_exists('ciudad_id', $data)
+            && $data['requisicion_id'] != $requisicionAntes) {
+            $ciudadNueva    = Requisicion::whereKey($data['requisicion_id'])->value('ciudad_id');
+            $ciudadAnterior = $requisicionAntes ? Requisicion::whereKey($requisicionAntes)->value('ciudad_id') : null;
+            if ($ciudadNueva && (!$candidato->ciudad_id || $candidato->ciudad_id == $ciudadAnterior)) {
+                $data['ciudad_id'] = $ciudadNueva;
+            }
+        }
+
         // Si se está desactivando el aval, forzar estado = Entrevista sin importar lo que venga del frontend
         if ($avalAntes && array_key_exists('aval', $data) && !$data['aval']) {
             $data['estado'] = 'Entrevista';
@@ -341,7 +358,7 @@ class CandidatoController extends Controller
         }
 
         if (!$avalAntes && !empty($data['aval']) && $data['aval']) {
-            $candidato->refresh()->load(['requisicion.proyecto', 'requisicion.empresa', 'requisicion.cargo', 'requisicion.empleador', 'ciudad']);
+            $candidato->refresh()->load(['requisicion.proyecto', 'requisicion.empresa', 'requisicion.cargo', 'requisicion.empleador', 'ciudad', 'ciudadResidencia']);
             $baseIngreso = BaseIngreso::where('candidato_id', $candidato->id)->latest()->first();
             $recipients  = $candidato->correos_aval ?: [];
             if ($recipients) {
@@ -364,7 +381,7 @@ class CandidatoController extends Controller
             }
         }
 
-        return response()->json($candidato->load(['requisicion.cargo', 'requisicion.proyecto', 'requisicion.empresa', 'ciudad']));
+        return response()->json($candidato->load(['requisicion.cargo', 'requisicion.proyecto', 'requisicion.empresa', 'ciudad', 'ciudadResidencia']));
     }
 
     public function destroy(Candidato $candidato)

@@ -83,8 +83,10 @@ class TrasladoProductoController extends Controller
                     }
                 }
 
+                // Llega a la fila de la misma talla que sale del origen (sin talla, la vacía).
                 $destino = InventarioProducto::where('tipo_producto_id', $item->tipo_producto_id)
                     ->where('sede_id', $trasladoProducto->sede_destino_id)
+                    ->where('talla', $origen->talla)
                     ->lockForUpdate()
                     ->first();
 
@@ -92,6 +94,7 @@ class TrasladoProductoController extends Controller
                     $destino = InventarioProducto::create([
                         'tipo_producto_id' => $item->tipo_producto_id,
                         'sede_id'          => $trasladoProducto->sede_destino_id,
+                        'talla'            => $origen->talla,
                         'precio'           => 0,
                         'cantidad'         => 0,
                         'stock_minimo'     => 0,

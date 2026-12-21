@@ -262,6 +262,7 @@ function InventarioItemSelect({
     proyecto,
     sedeId,
     soloSede = null,
+    incluirOtroGenero = false,
 }) {
     const [query, setQuery] = useState("");
     const [open, setOpen] = useState(false);
@@ -282,14 +283,23 @@ function InventarioItemSelect({
             base = base.filter((i) => i.proyecto === "SYM ADMINISTRATIVO" || String(i.sede_id) === String(soloSede));
         }
 
-        // Género del empleado ("Otro" o sin registrar: ambos).
-        if (generoEmpleado && ["masculino", "femenino"].includes(generoEmpleado.toLowerCase())) {
-            base = base.filter((i) => i.genero?.toLowerCase() === generoEmpleado.toLowerCase());
+        // Género del empleado ("Otro" o sin registrar: ambos). Las prendas N/A sirven a cualquiera.
+        // Con incluirOtroGenero se ofrecen también las del otro género, como excepción.
+        const generoFijo =
+            generoEmpleado && ["masculino", "femenino"].includes(generoEmpleado.toLowerCase())
+                ? generoEmpleado.toLowerCase()
+                : null;
+        const esOtroGenero = (i) => generoFijo && i.genero !== "N/A" && i.genero?.toLowerCase() !== generoFijo;
+        if (generoFijo && !incluirOtroGenero) {
+            base = base.filter((i) => !esOtroGenero(i));
         }
 
-        // Filtro talla: para cada ítem, buscar la talla que le corresponde según la prenda
+        // Filtro talla: para cada ítem, buscar la talla que le corresponde según la prenda.
+        // En prendas del otro género no se filtra: la talla no equivale (una XXXL de mujer
+        // puede ser una XL de hombre), así que se muestran todas y se elige a mano.
         if (tallasEmpleado) {
             base = base.filter((i) => {
+                if (esOtroGenero(i)) return true;
                 const tallaEsperada = tallaPorPrenda(i.prenda, tallasEmpleado);
                 if (!tallaEsperada) return true; // sin mapeo conocido → mostrar siempre
                 return mismaTalla(tallaEsperada, i.talla);
@@ -308,7 +318,7 @@ function InventarioItemSelect({
                 return words.every((w) => txt.includes(w));
             })
             .slice(0, 80);
-    }, [query, inventarioFlat, generoEmpleado, tallasEmpleado, proyecto, sedeId, soloSede]);
+    }, [query, inventarioFlat, generoEmpleado, tallasEmpleado, proyecto, sedeId, soloSede, incluirOtroGenero]);
 
     useEffect(() => {
         const h = (e) => {
@@ -399,6 +409,23 @@ function InventarioItemSelect({
                                 {i.genero} · T:{i.talla}
                                 {i.sede_nombre ? ` · ${i.sede_nombre}` : ""}
                             </span>
+                            {incluirOtroGenero && generoEmpleado && i.genero !== "N/A" &&
+                                ["masculino", "femenino"].includes(generoEmpleado.toLowerCase()) &&
+                                i.genero?.toLowerCase() !== generoEmpleado.toLowerCase() && (
+                                <span
+                                    style={{
+                                        marginLeft: 6,
+                                        fontSize: "0.68rem",
+                                        fontWeight: 700,
+                                        color: "#8b267a",
+                                        background: "#fce8f5",
+                                        borderRadius: 10,
+                                        padding: "1px 7px",
+                                    }}
+                                >
+                                    Otro género
+                                </span>
+                            )}
                             <span
                                 style={{
                                     marginLeft: "auto",
@@ -464,6 +491,9 @@ function Modal({
     const [saving, setSaving] = useState(false);
     const [pedidoPrevio, setPedidoPrevio] = useState(null);
     const [loadingHistorial, setLoadingHistorial] = useState(false);
+    // Excepción de esta entrega: ofrecer también prendas del otro género (p. ej. camisa
+    // de hombre a una empleada cuando no hay de mujer). No se guarda en el empleado.
+    const [incluirOtroGenero, setIncluirOtroGenero] = useState(false);
     const [tallasEdit, setTallasEdit] = useState({
         talla_camisa: "",
         talla_pantalon: "",
@@ -486,6 +516,7 @@ function Modal({
             });
             setErrors({});
             setActive("info");
+            setIncluirOtroGenero(false);
             setSaving(false);
             setPedidoPrevio(null);
             const emp = empleados.find(
@@ -1342,6 +1373,36 @@ function Modal({
                                 </div>
                             )}
 
+                            {!readOnly && generoEmpleado &&
+                                ["masculino", "femenino"].includes(generoEmpleado.toLowerCase()) && (
+                                <label
+                                    style={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        gap: 8,
+                                        marginTop: 12,
+                                        fontSize: "0.84rem",
+                                        color: "var(--text)",
+                                        cursor: "pointer",
+                                    }}
+                                >
+                                    <input
+                                        type="checkbox"
+                                        checked={incluirOtroGenero}
+                                        onChange={(e) => setIncluirOtroGenero(e.target.checked)}
+                                    />
+                                    <span>
+                                        Incluir prendas{" "}
+                                        <strong>
+                                            {generoEmpleado.toLowerCase() === "femenino" ? "masculinas" : "femeninas"}
+                                        </strong>{" "}
+                                        <span style={{ color: "var(--text-muted)" }}>
+                                            (excepción para esta entrega; se muestran todas sus tallas)
+                                        </span>
+                                    </span>
+                                </label>
+                            )}
+
                             <div style={{ marginTop: 12 }}>
                                 {form.items.length === 0 && (
                                     <div
@@ -1443,6 +1504,7 @@ function Modal({
                                                     proyecto={proyectoInventarioEmpleado}
                                                     sedeId={form.sede_id || sedeContratoId}
                                                     soloSede={form.sede_id || null}
+                                                    incluirOtroGenero={incluirOtroGenero}
                                                 />
                                             )}
                                             <div
@@ -2037,21 +2099,15 @@ export default function PedidosAutomaticosCrud() {
         [pedidos],
     );
 
-    // Los pedidos automáticos son mayormente de personal nuevo: siempre
-    // salen de esta regional, así que si no se filtra una regional específica
-    // se asume esta por defecto para generar el pedido global.
-    const REGIONAL_GLOBAL = "EJE CAFETERO";
-
     const filtrosGlobalListos = filtroProyecto !== "Todos";
 
-    // Regional efectiva para el pedido global: la que el usuario haya
-    // filtrado explícitamente, o EJE CAFETERO por defecto (personal nuevo).
+    // Regional del pedido global: la filtrada o, sin filtro, todas las del proyecto.
     const regionalGlobalNombre =
         filtroRegional !== "Todos"
             ? (regionalesUsados.find(
                   (r) => String(r.id) === String(filtroRegional),
               )?.nombre ?? "")
-            : REGIONAL_GLOBAL;
+            : "Todas";
 
     const pedidosParaGlobal = useMemo(() => {
         if (!filtrosGlobalListos) return [];
@@ -2064,10 +2120,8 @@ export default function PedidosAutomaticosCrud() {
                 ? contratoRegionalMap[String(p.contrato_id)]
                 : null;
             const matchRegional =
-                filtroRegional !== "Todos"
-                    ? String(regionalPedido?.id ?? "") ===
-                      String(filtroRegional)
-                    : regionalPedido?.nombre === REGIONAL_GLOBAL;
+                filtroRegional === "Todos" ||
+                String(regionalPedido?.id ?? "") === String(filtroRegional);
             return proyectoPedido === filtroProyecto && matchRegional;
         });
     }, [
@@ -2079,16 +2133,36 @@ export default function PedidosAutomaticosCrud() {
         contratoRegionalMap,
     ]);
 
+    // Pedidos marcados en la ventana del pedido global: al abrirla van todos; el que
+    // tenga una novedad se desmarca y sigue En proceso.
+    const [seleccionGlobal, setSeleccionGlobal] = useState(() => new Set());
+    const abrirGlobal = () => {
+        if (!pedidosParaGlobal.length) return;
+        setSeleccionGlobal(new Set(pedidosParaGlobal.map((p) => p.id)));
+        setGlobalModal(true);
+    };
+    const toggleGlobal = (id) =>
+        setSeleccionGlobal((prev) => {
+            const next = new Set(prev);
+            next.has(id) ? next.delete(id) : next.add(id);
+            return next;
+        });
+    const seleccionadosGlobal = pedidosParaGlobal.filter((p) => seleccionGlobal.has(p.id));
+    const todosGlobalMarcados =
+        pedidosParaGlobal.length > 0 && seleccionadosGlobal.length === pedidosParaGlobal.length;
+
     const handleCrearGlobal = async () => {
+        if (!seleccionadosGlobal.length) return;
         setGlobalSaving(true);
         try {
             const { data } = await api.post("/pedidos-globales", {
                 proyecto: filtroProyecto,
+                pedido_ids: seleccionadosGlobal.map((p) => p.id),
                 ...(filtroRegional !== "Todos"
                     ? { regional_id: filtroRegional }
                     : {}),
             });
-            const idsGlobal = new Set(pedidosParaGlobal.map((p) => p.id));
+            const idsGlobal = new Set(seleccionadosGlobal.map((p) => p.id));
             queryClient.setQueryData(["pedidos-automaticos"], (prev = []) =>
                 prev.map((p) =>
                     idsGlobal.has(p.id) ? { ...p, estado: "Completado" } : p,
@@ -2337,14 +2411,12 @@ export default function PedidosAutomaticosCrud() {
                             alignItems: "center",
                             gap: 7,
                         }}
-                        onClick={() =>
-                            pedidosParaGlobal.length > 0 && setGlobalModal(true)
-                        }
+                        onClick={abrirGlobal}
                         title={
                             !filtrosGlobalListos
                                 ? "Selecciona un proyecto específico para generar el pedido global"
                                 : pedidosParaGlobal.length === 0
-                                  ? `No hay pedidos en proceso para ese proyecto en ${regionalGlobalNombre || "la regional seleccionada"}`
+                                  ? filtroRegional === "Todos" ? "No hay pedidos en proceso para ese proyecto" : `No hay pedidos en proceso para ese proyecto en ${regionalGlobalNombre || "la regional seleccionada"}`
                                   : ""
                         }
                     >
@@ -2659,7 +2731,7 @@ export default function PedidosAutomaticosCrud() {
                     style={S.overlay}
                 >
                     <div
-                        style={{ ...S.modal, maxWidth: 480 }}
+                        style={{ ...S.modal, maxWidth: 620 }}
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div style={S.modalHeader}>
@@ -2715,6 +2787,7 @@ export default function PedidosAutomaticosCrud() {
                                     >
                                         Se agruparán{" "}
                                         <span style={{ color: "#1a5fa8" }}>
+                                            {seleccionadosGlobal.length} de{" "}
                                             {pedidosParaGlobal.length} pedido
                                             {pedidosParaGlobal.length !== 1
                                                 ? "s"
@@ -2740,60 +2813,92 @@ export default function PedidosAutomaticosCrud() {
                                             marginTop: 3,
                                         }}
                                     >
-                                        Se generará un código global secuencial
-                                        y todos pasarán a estado{" "}
-                                        <strong>Completado</strong>.
+                                        Los marcados pasarán a estado{" "}
+                                        <strong>Completado</strong> con un código
+                                        global. Desmarca los que tengan alguna
+                                        novedad: seguirán En proceso.
                                     </div>
                                 </div>
                             </div>
 
+                            <label
+                                style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 8,
+                                    fontSize: "0.84rem",
+                                    fontWeight: 700,
+                                    marginBottom: 8,
+                                    cursor: "pointer",
+                                }}
+                            >
+                                <input
+                                    type="checkbox"
+                                    checked={todosGlobalMarcados}
+                                    disabled={globalSaving}
+                                    onChange={() =>
+                                        setSeleccionGlobal(
+                                            todosGlobalMarcados
+                                                ? new Set()
+                                                : new Set(pedidosParaGlobal.map((p) => p.id)),
+                                        )
+                                    }
+                                />
+                                Marcar todos
+                            </label>
                             <div
                                 style={{
                                     background: "var(--bg)",
                                     border: "1.5px solid var(--border)",
                                     borderRadius: 8,
-                                    padding: "12px 16px",
-                                    maxHeight: 180,
+                                    padding: "8px 14px",
+                                    maxHeight: 280,
                                     overflowY: "auto",
                                 }}
                             >
-                                {pedidosParaGlobal.map((p) => (
-                                    <div
-                                        key={p.id}
-                                        style={{
-                                            display: "flex",
-                                            justifyContent: "space-between",
-                                            alignItems: "center",
-                                            padding: "5px 0",
-                                            borderBottom:
-                                                "1px solid var(--border)",
-                                            fontSize: "0.84rem",
-                                        }}
-                                    >
-                                        <span style={{ fontWeight: 700 }}>
-                                            #{p.codigo}
-                                        </span>
-                                        <span
+                                {pedidosParaGlobal.map((p) => {
+                                    const marcado = seleccionGlobal.has(p.id);
+                                    const regional = p.contrato_id
+                                        ? contratoRegionalMap[String(p.contrato_id)]?.nombre
+                                        : null;
+                                    return (
+                                        <label
+                                            key={p.id}
                                             style={{
-                                                color: "var(--text-muted)",
+                                                display: "grid",
+                                                gridTemplateColumns: "20px 64px 1fr auto",
+                                                gap: 10,
+                                                alignItems: "center",
+                                                padding: "7px 0",
+                                                borderBottom: "1px solid var(--border)",
+                                                fontSize: "0.84rem",
+                                                cursor: "pointer",
+                                                opacity: marcado ? 1 : 0.55,
                                             }}
                                         >
-                                            {p.empleado?.nombres}{" "}
-                                            {p.empleado?.apellidos}
-                                        </span>
-                                        <span
-                                            style={{
-                                                color: "#1a5fa8",
-                                                fontWeight: 600,
-                                            }}
-                                        >
-                                            {(p.items ?? []).length} prenda
-                                            {(p.items ?? []).length !== 1
-                                                ? "s"
-                                                : ""}
-                                        </span>
-                                    </div>
-                                ))}
+                                            <input
+                                                type="checkbox"
+                                                checked={marcado}
+                                                disabled={globalSaving}
+                                                onChange={() => toggleGlobal(p.id)}
+                                            />
+                                            <span style={{ fontWeight: 700 }}>#{p.codigo}</span>
+                                            <span style={{ minWidth: 0 }}>
+                                                <span style={{ display: "block" }}>
+                                                    {p.empleado?.nombres} {p.empleado?.apellidos}
+                                                </span>
+                                                <span style={{ color: "var(--text-muted)", fontSize: "0.78rem" }}>
+                                                    C.C. {p.empleado?.cedula ?? "—"}
+                                                    {regional ? ` · ${regional}` : ""}
+                                                </span>
+                                            </span>
+                                            <span style={{ color: "#1a5fa8", fontWeight: 600, whiteSpace: "nowrap" }}>
+                                                {(p.items ?? []).length} prenda
+                                                {(p.items ?? []).length !== 1 ? "s" : ""}
+                                            </span>
+                                        </label>
+                                    );
+                                })}
                             </div>
 
                             <p
@@ -2822,10 +2927,10 @@ export default function PedidosAutomaticosCrud() {
                             <button
                                 style={{
                                     ...S.btnPrimary,
-                                    opacity: globalSaving ? 0.6 : 1,
+                                    opacity: globalSaving || !seleccionadosGlobal.length ? 0.6 : 1,
                                 }}
                                 onClick={handleCrearGlobal}
-                                disabled={globalSaving}
+                                disabled={globalSaving || !seleccionadosGlobal.length}
                             >
                                 {globalSaving
                                     ? "Generando…"

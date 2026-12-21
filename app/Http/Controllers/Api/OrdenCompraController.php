@@ -144,7 +144,7 @@ class OrdenCompraController extends Controller
             'origen'           => 'oficina',
             'pedido_codigo'    => $it->pedido?->codigo,
             'sede'             => $it->pedido?->sede,
-            'producto'         => $it->tipoProducto?->nombre ?? $it->producto,
+            'producto'         => $it->descripcion(),
             'categoria'        => $it->tipoProducto?->categoria,
             'tipo_producto_id' => $it->tipo_producto_id,
             'cantidad'         => $it->cantidad,
@@ -305,7 +305,8 @@ class OrdenCompraController extends Controller
         return [
             'pedido_compra_item_id' => $item->id,
             'tipo_producto_id'      => $item->tipo_producto_id,
-            'producto'              => $item->tipoProducto?->nombre ?? $item->producto,
+            // Con género y talla si es dotación: así el proveedor sabe qué talla comprar.
+            'producto'              => mb_substr($item->descripcion(), 0, 150),
             'categoria'             => $item->tipoProducto?->categoria,
             'empresa_id'            => $item->pedido?->empresa_id,
             'cantidad'              => $item->cantidad,

@@ -1230,9 +1230,9 @@ class CircuitoDotacionTest extends TestCase
     {
         $suelto = $this->pedidoDe($this->contrato($this->empleado()));
         $enGlobal = $this->pedidoParaGlobal();
-        $this->postJson('/api/pedidos-globales', ['proyecto' => 'DIRECTV'])->assertCreated();
+        $this->postJson('/api/pedidos-globales', ['proyecto' => 'DIRECTV', 'pedido_ids' => [$enGlobal->id]])->assertCreated();
         $suelto->refresh();
-        $this->assertNull($suelto->pedido_global_id, 'Su contrato no tiene la regional del global.');
+        $this->assertNull($suelto->pedido_global_id, 'No se escogió para el global.');
 
         $this->putJson("/api/pedidos-automaticos/{$suelto->id}/recibido-pedidos", ['recibido' => true])->assertStatus(422);
         // En bloque es todo o nada: el que sí está en un global tampoco pasa.
@@ -2414,6 +2414,67 @@ class CircuitoDotacionTest extends TestCase
 
         $this->assertNull($pedido->fresh()->prendas_sin_definir);
         $this->assertSame(self::KIT_TECNICO, $this->nombresDePrendas($pedido->fresh()));
+    }
+
+    public function test_sin_ninguna_prenda_por_falta_del_genero_el_pedido_queda_en_espera_y_se_completa(): void
+    {
+        // Como en producción: el inventario de DIRECTV no maneja carnet, así que sin género no
+        // hay ni una prenda que asignar. Aun así el pedido debe existir para completarse luego.
+        InventarioDotacion::where(['proyecto' => 'DIRECTV', 'prenda' => 'Carnet'])->delete();
+        $polo = $this->fila('DIRECTV', 'Polo Gris Administrativa', 'Femenino', 'M');
+
+        $r = $this->ingresoPorDocumentoSinGenero('66010');
+        $pedido = $this->pedidoDe($r);
+        $this->assertSame([], $this->nombresDePrendas($pedido));
+        $this->assertSame(['Polo Gris Administrativa', 'Pantalon Comercial'], $pedido->prendas_sin_definir);
+        $this->assertTrue($pedido->automatico);
+        $this->assertSame($this->sedeId, $pedido->sede_id, 'Sale de la bodega del proyecto aunque aún no tenga prendas.');
+        $this->assertNull($r->json('pedido_automatico_motivo'));
+
+        User::where('cedula', '66010')->first()->update(['genero' => 'Femenino', 'talla_pantalon' => '8']);
+
+        $this->assertSame(['Pantalon Comercial', 'Polo Gris Administrativa'], $this->nombresDePrendas($pedido->fresh()));
+        $this->assertNull($pedido->fresh()->prendas_sin_definir);
+        $this->assertSame(8, $polo->fresh()->cantidad);
+    }
+
+    public function test_sin_ninguna_prenda_por_el_inventario_sigue_sin_crearse_el_pedido(): void
+    {
+        // Lo que falta es el inventario, no un dato del empleado: no hay pedido vacío.
+        InventarioDotacion::where('proyecto', 'SYM ADMINISTRATIVO')->delete();
+        $this->contrato($this->empleado(), ['cliente_proyecto' => 'ADMINISTRATIVO', 'cargo' => 'ANALISTA'])
+            ->assertJsonPath('pedido_automatico', null);
+        $this->assertSame(0, PedidoAutomatico::count());
+    }
+
+    public function test_completar_en_varios_pasos_no_repite_la_nota(): void
+    {
+        $empleado = $this->empleado(tallasFormulario: ['talla_camisa' => '', 'talla_pantalon' => '']);
+        $pedido = $this->pedidoDe($this->contrato($empleado));
+
+        $empleado->update(['talla_camisa' => 'M']);
+        $empleado->update(['talla_pantalon' => '32']);
+
+        $notas = $pedido->fresh()->notas;
+        $this->assertSame(self::KIT_ASESOR_DTV, $this->nombresDePrendas($pedido->fresh()));
+        $this->assertSame(1, substr_count($notas, 'Completado con los datos del empleado'), $notas);
+        $this->assertStringNotContainsString('Pendiente', $notas);
+    }
+
+    public function test_editar_las_notas_no_impide_rehacer_el_pedido_al_cambiar_el_proyecto(): void
+    {
+        $empleado = $this->empleado();
+        $r = $this->contrato($empleado);
+        $pedido = $this->pedidoDe($r);
+        $this->putJson("/api/pedidos-automaticos/{$pedido->id}", [
+            'empleado_id' => $empleado->id, 'estado' => 'Activo', 'notas' => 'Entregar en portería',
+        ])->assertOk();
+
+        $this->cambiarContrato($empleado, $r->json('id'), ['cliente_proyecto' => 'HUGHES COL']);
+
+        $this->assertSame(self::KIT_TECNICO, $this->nombresDePrendas($pedido->fresh()));
+        $this->assertSame('Entregar en portería', $pedido->fresh()->notas, 'La nota escrita a mano se conserva.');
+        $this->assertSame(10, $this->fila('DIRECTV', 'Polo Gris Administrativa', 'Masculino', 'M')->fresh()->cantidad);
     }
 
     // ── Cargas masivas ───────────────────────────────────────────────────────

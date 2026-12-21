@@ -37,6 +37,19 @@ class InventarioProducto extends Model
         'stock_minimo' => 'integer',
     ];
 
+    /**
+     * Solo las filas de la talla pedida. Sin talla (productos que no la llevan y pedidos de
+     * antes) no filtra. N/A es la fila sin talla (en el inventario va vacía).
+     */
+    public function scopeDeTalla($query, ?string $talla)
+    {
+        if ($talla === null || $talla === '') {
+            return $query;
+        }
+
+        return $talla === 'N/A' ? $query->whereIn('talla', ['', 'N/A']) : $query->where('talla', $talla);
+    }
+
     public function tipoProducto()
     {
         return $this->belongsTo(TipoProducto::class);
