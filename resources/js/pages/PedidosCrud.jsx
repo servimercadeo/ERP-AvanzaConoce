@@ -16,6 +16,7 @@ import {
 } from "../components/Icons";
 import { SearchableSelect as FilterSelect } from "../components/SearchableSelect";
 import SelectBuscable from "../components/SelectBuscable";
+import { descargarExcel, fechaArchivo } from "../utils/excelExport";
 
 // --- Valores estáticos para los filtros ---
 // Los productos de esta categoría se piden con género y talla.
@@ -31,6 +32,40 @@ const TALLAS_POR_GENERO = {
 const descripcionItem = (it) => (it.talla ? `${it.producto} · ${it.genero} · T:${it.talla}` : it.producto);
 
 const ESTADOS_PEDIDO = ["Pendiente Aprobación", "Aprobado", "Enviado a compras", "Completado", "Rechazado"];
+
+/** Hojas del Excel: los pedidos como en la tabla y, aparte, un renglón por cada producto. */
+const hojasExportar = (pedidos) => [
+    {
+        nombre: "Pedidos",
+        filas: pedidos,
+        columnas: [
+            { titulo: "Código", tipo: "texto", valor: (p) => p.codigo, ancho: 16 },
+            { titulo: "Categoría", tipo: "texto", valor: (p) => p.categoria, ancho: 18 },
+            { titulo: "Fecha de registro", tipo: "fecha", valor: (p) => p.fecha_registro, ancho: 18 },
+            { titulo: "Tipo Responsable", tipo: "texto", valor: (p) => p.tipo_responsable, ancho: 18 },
+            { titulo: "Responsable", tipo: "texto", valor: (p) => p.responsable, ancho: 30 },
+            { titulo: "Sede", tipo: "texto", valor: (p) => p.sede, ancho: 24 },
+            { titulo: "Clase", tipo: "texto", valor: (p) => p.clase, ancho: 20 },
+            { titulo: "Concepto", tipo: "texto", valor: (p) => p.concepto, ancho: 24 },
+            { titulo: "Estado", tipo: "texto", valor: (p) => p.estado, ancho: 22 },
+            { titulo: "Registra", tipo: "texto", valor: (p) => p.registra, ancho: 26 },
+        ],
+    },
+    {
+        nombre: "Productos",
+        filas: pedidos.flatMap((p) => (p.items ?? []).map((it) => ({ ...it, codigo: p.codigo }))),
+        columnas: [
+            { titulo: "Código pedido", tipo: "texto", valor: (it) => it.codigo, ancho: 16 },
+            { titulo: "Producto", tipo: "texto", valor: (it) => it.producto, ancho: 34 },
+            { titulo: "Categoría", tipo: "texto", valor: (it) => it.tipo_producto?.categoria, ancho: 18 },
+            { titulo: "Género", tipo: "texto", valor: (it) => it.genero, ancho: 12 },
+            { titulo: "Talla", tipo: "texto", valor: (it) => it.talla, ancho: 12 },
+            { titulo: "Cantidad", tipo: "numero", valor: (it) => it.cantidad, ancho: 10 },
+            { titulo: "Estado de revisión", tipo: "texto", valor: (it) => it.estado_revision, ancho: 22 },
+            { titulo: "Observación", tipo: "texto", valor: (it) => it.observacion, ancho: 40 },
+        ],
+    },
+];
 
 export default function PedidosCrud() {
     // Acciones que la matriz de Permisos le deja hacer a este rol aquí (el servidor las vuelve a validar).
@@ -318,7 +353,7 @@ export default function PedidosCrud() {
     // --- Trazabilidad Activa ---
     const [activeTrazabilidadId, setActiveTrazabilidadId] = useState(null);
 
-    // --- Exportación a Excel simulación ---
+    // --- Exportación a Excel ---
     const [exporting, setExporting] = useState(false);
 
     // --- Resumen para las tarjetas de estadísticas ---
@@ -453,13 +488,23 @@ export default function PedidosCrud() {
         }
     };
 
-    // --- Exportar a Excel (Simulación) ---
-    const handleExportar = () => {
+    // --- Exportar a Excel ---
+    // Salen todos los pedidos que cumplen los filtros, no solo los de la página visible.
+    const handleExportar = async () => {
+        if (filteredPedidos.length === 0) {
+            showToast("No hay pedidos para exportar con los filtros actuales.", "error");
+            return;
+        }
         setExporting(true);
-        setTimeout(() => {
+        try {
+            await descargarExcel(hojasExportar(filteredPedidos), `Pedidos_${fechaArchivo()}`);
+            showToast(`Excel generado con ${filteredPedidos.length} pedido(s).`);
+        } catch (e) {
+            console.error(e);
+            showToast("No se pudo generar el archivo de Excel.", "error");
+        } finally {
             setExporting(false);
-            showToast(`Excel generado exitosamente con ${filteredPedidos.length} registros. Descargando...`);
-        }, 1500);
+        }
     };
 
     // --- Trazabilidad de Pedidos ---
