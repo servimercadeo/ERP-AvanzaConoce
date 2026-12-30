@@ -202,6 +202,34 @@ class WorkOrderImportTest extends TestCase
         $this->assertSame('1-14A6VMMV', $wo->id_encabezado_pedido);
     }
 
+    private function fechasDe(string $wo): array
+    {
+        $fila = WorkOrder::where('numero_wo', $wo)->firstOrFail();
+
+        return [$fila->fecha_estado?->format('Y-m-d H:i:s'), $fila->fecha_finalizacion?->format('Y-m-d H:i:s')];
+    }
+
+    public function test_importar_guarda_las_fechas_de_siebel_exactas(): void
+    {
+        // De noche: con el error de las 5 horas esta finalización quedaba al día siguiente.
+        $this->importar([['numero_wo' => 'WO1', 'numero_item' => '1', 'fecha_estado' => '2026-12-29 23:50:06', 'fecha_finalizacion' => '2026-12-29 19:30:00']]);
+        $this->assertSame(['2026-12-29 23:50:06', '2026-12-29 19:30:00'], $this->fechasDe('WO1'));
+
+        // Una pestaña abierta con la pantalla anterior todavía las manda en UTC.
+        $this->importar([['numero_wo' => 'WO2', 'numero_item' => '1', 'fecha_estado' => '2026-12-30T04:50:06.000Z', 'fecha_finalizacion' => '2026-12-30T00:30:00.000Z']]);
+        $this->assertSame(['2026-12-29 23:50:06', '2026-12-29 19:30:00'], $this->fechasDe('WO2'));
+    }
+
+    public function test_reimportar_sin_fecha_no_borra_la_de_siebel(): void
+    {
+        $this->importar([['numero_wo' => 'WO1', 'numero_item' => '1', 'fecha_estado' => '2026-12-29 11:15:06', 'fecha_finalizacion' => '2026-12-29 06:12:00']]);
+
+        $this->importar([['numero_wo' => 'WO1', 'numero_item' => '1', 'fecha_estado' => '', 'fecha_finalizacion' => 'ilegible']]);
+        $this->importar([['numero_wo' => 'WO1', 'fecha_estado' => null, 'fecha_finalizacion' => '']]);
+
+        $this->assertSame(['2026-12-29 11:15:06', '2026-12-29 06:12:00'], $this->fechasDe('WO1'));
+    }
+
     public function test_sin_page_usa_el_nombre_del_aliado_cuando_el_tecnico_tiene_uno(): void
     {
         $this->actingAs($this->usuario('admin'));

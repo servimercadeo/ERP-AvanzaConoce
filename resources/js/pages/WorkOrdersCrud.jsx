@@ -177,6 +177,66 @@ const IMPORT_HEADER_MAP = {
     "aplica auxilio": "aplica_auxilio",
 };
 
+const CAMPOS_FECHA = new Set([
+    "fecha_estado", "fecha_creacion", "fecha_vencimiento", "fecha_finalizacion",
+    "fecha_programacion", "fecha_publicacion", "fecha_cancelacion", "fecha_pago",
+    "fecha_registro_material", "fecha_registro_sin_material",
+    "estado_en_fecha", "fecha_ultima_reasignacion",
+]);
+// Se guardan como texto libre: si la celda es una fecha se convierte igual, si es texto se deja.
+const CAMPOS_AGENDA = new Set(["inicio_agendado", "fin_agendado"]);
+
+const FECHA_ISO = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/;
+const FECHA_CORTA = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?:,?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([ap])\.?\s*m\.?)?)?$/i;
+const SIN_FECHA = new Set(["", "-", "—", "N/D", "N/A", "NA"]);
+
+const armarFecha = (y, m, d, h = 0, min = 0, s = 0) => {
+    const [Y, M, D, H, MIN, SEG] = [y, m, d, h, min, s].map((n) => Number(n ?? 0));
+    const diasDelMes = new Date(Date.UTC(Y, M, 0)).getUTCDate();
+    if (M < 1 || M > 12 || D < 1 || D > diasDelMes || H > 23 || MIN > 59 || SEG > 59) return null;
+    const dos = (n) => String(n).padStart(2, "0");
+    return `${Y}-${dos(M)}-${dos(D)} ${dos(H)}:${dos(MIN)}:${dos(SEG)}`;
+};
+
+/**
+ * "dmy" o "mdy" según las fechas escritas como texto en el archivo ("25/09/2026" solo puede
+ * ser día/mes); null si ninguna lo aclara o si se contradicen.
+ */
+const ordenDeFechas = (valores) => {
+    const partes = valores.map((v) => (typeof v === "string" ? v.trim().match(FECHA_CORTA) : null)).filter(Boolean);
+    const dmy = partes.some((p) => Number(p[1]) > 12);
+    const mdy = partes.some((p) => Number(p[2]) > 12);
+    return dmy === mdy ? null : (dmy ? "dmy" : "mdy");
+};
+
+/**
+ * Fecha y hora EXACTAS de la celda, como "AAAA-MM-DD HH:mm:ss" y sin pasar por Date: un Date
+ * viaja en UTC y sumaba 5 horas a todas las fechas de Siebel (lo finalizado desde las 7 p. m.
+ * quedaba al día siguiente). Devuelve { valor } o { error }.
+ */
+const leerFecha = (XLSX, celda, date1904, orden) => {
+    if (typeof celda === "number") {
+        const f = celda > 0 ? XLSX.SSF.parse_date_code(celda, { date1904 }) : null;
+        const valor = f && armarFecha(f.y, f.m, f.d, f.H, f.M, f.S);
+        return valor ? { valor } : { error: "no es una fecha válida" };
+    }
+    const texto = String(celda ?? "").trim();
+    if (SIN_FECHA.has(texto.toUpperCase())) return { valor: "" };
+
+    const iso = texto.match(FECHA_ISO);
+    if (iso) {
+        const valor = armarFecha(...iso.slice(1));
+        return valor ? { valor } : { error: "no es una fecha válida" };
+    }
+    const corta = texto.match(FECHA_CORTA);
+    if (!corta) return { error: "no es una fecha válida" };
+    const [, a, b, y, h, min, s, ampm] = corta;
+    if (!orden && a !== b) return { error: "no se sabe si es día/mes o mes/día" };
+    const hora = ampm ? (Number(h) % 12) + (ampm.toLowerCase() === "p" ? 12 : 0) : h;
+    const valor = orden === "mdy" ? armarFecha(y, a, b, hora, min, s) : armarFecha(y, b, a, hora, min, s);
+    return valor ? { valor } : { error: "no es una fecha válida" };
+};
+
 /**
  * Columnas del "Exporte Macaw" que el usuario pidió replicar en el botón Exportar, en el
  * mismo orden y con el mismo nombre exacto que trae ese archivo (confirmado por el usuario
@@ -302,7 +362,7 @@ const COLUMNAS_EXPORTE_MACAW = [
 // "Cambiar estado" siempre ofrecen los estados del ciclo de vida, aunque todavía ninguna
 // WO tenga ese valor puesto (si dependiera de los datos existentes, nunca se podría pasar a
 // un estado nuevo la primera vez). "Finalizado" es el string exacto que ya usa el backend
-// para poner fecha_finalizacion (ver WorkOrderController::update) — no cambiar sin tocar eso.
+// para pedir cómo se atendió y contar el auxilio (ver WorkOrderController::update) — no cambiar sin tocar eso.
 const ESTADOS_WO = ["Asignado", "Finalizado"];
 
 const CAMPOS_PLANTILLA = [
@@ -334,16 +394,19 @@ function ImportModal({ onClose, onImported }) {
         try {
             const XLSX = await import("xlsx");
             const buf = await file.arrayBuffer();
-            // cellDates: true — las columnas de fecha del archivo de origen vienen con hora
-            // (ej. "9/25/2026 12:03"), no solo fecha; sin esto xlsx las entrega como el
-            // número de serie interno de Excel en vez de una fecha real.
-            const wb = XLSX.read(buf, { type: "array", cellDates: true });
+            // Sin cellDates: las fechas llegan como el número de serie de Excel y leerFecha() las
+            // pasa a texto tal cual. Con cellDates llegaban como Date y se corrían 5 horas.
+            const wb = XLSX.read(buf, { type: "array" });
+            const date1904 = !!wb.Workbook?.WBProps?.date1904;
             const ws = wb.Sheets[wb.SheetNames[0]];
             const raw = XLSX.utils.sheet_to_json(ws, { defval: "" });
 
             if (raw.length === 0) { setError("El archivo no tiene filas de datos."); return; }
 
             const erroresLocal = [];
+            const ordenFechas = ordenDeFechas(raw.flatMap((row) => Object.entries(row)
+                .filter(([k]) => CAMPOS_FECHA.has(IMPORT_HEADER_MAP[normalizeHeader(k)]))
+                .map(([, v]) => v)));
             // Un mismo WO trae varias filas en el archivo, una por cada ítem/material de esa
             // orden — no son datos repetidos, cada una tiene su propio "N° de item". Por eso
             // se guardan TODAS: la llave para detectar si dos filas del archivo son
@@ -371,7 +434,15 @@ function ImportModal({ onClose, onImported }) {
                     // "subproducto" en minúscula (un código numérico sin relación) que
                     // normaliza al mismo nombre — sin esto, la segunda pisaba silenciosamente
                     // el texto bueno con el número.
-                    if (key && !(key in mapped)) { mapped[key] = typeof v === "string" ? v.trim() : v; clavesEncontradas.add(key); }
+                    if (!key || key in mapped) return;
+                    clavesEncontradas.add(key);
+                    if (CAMPOS_FECHA.has(key) || (CAMPOS_AGENDA.has(key) && typeof v === "number")) {
+                        const { valor, error: motivo } = leerFecha(XLSX, v, date1904, ordenFechas);
+                        if (motivo) erroresLocal.push(`Fila ${numFila}: "${k}" trae "${v}" y ${motivo}. Pon esa columna en formato Fecha en Excel.`);
+                        mapped[key] = valor ?? "";
+                        return;
+                    }
+                    mapped[key] = typeof v === "string" ? v.trim() : v;
                 });
 
                 const numeroWo = String(mapped.numero_wo ?? "").trim();
@@ -923,7 +994,7 @@ export default function WorkOrdersCrud() {
                     const candidatos = Array.isArray(campo) ? campo : [campo];
                     const valor = candidatos.map((c) => w[c]).find((v) => v !== null && v !== undefined && v !== "");
                     // "Inicio agendado" se guarda como texto ISO: mismo formato que las demás fechas.
-                    if (typeof valor === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(valor)) {
+                    if (typeof valor === "string" && /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(valor)) {
                         return [label, valor.slice(0, 16).replace("T", " ")];
                     }
                     return [label, valor ?? ""];

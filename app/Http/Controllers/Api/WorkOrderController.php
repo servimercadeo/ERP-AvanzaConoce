@@ -31,6 +31,13 @@ class WorkOrderController extends Controller
     private const SOLO = 'SOLO';
     private const ACOMPANADO = 'ACOMPAÑADO';
 
+    /**
+     * Fechas de Atención y Finalización: son las de Siebel y el ERP no las cambia por ningún
+     * motivo (la productividad debe mostrar el día real del servicio). Solo las puede
+     * cambiar un archivo de Siebel que traiga otro valor.
+     */
+    private const FECHAS_DE_SIEBEL = ['fecha_estado', 'fecha_finalizacion'];
+
     /** Tipo de parámetro del que sale la lista de auxiliares (Parametros > Operativos). */
     private const PARAMETRO_AUXILIAR = 'Auxiliar';
 
@@ -344,9 +351,9 @@ class WorkOrderController extends Controller
      * Work Orders, por rol o perfil de aliado); un técnico o un aliado solo toca las que ya
      * puede ver (ver visibles()). Cuando la cierra un técnico queda registrado en `*_cierre` para el exporte
      * (ver conDatosDelTecnico, columna "Técnico Atiende"); si la cambia otro rol admin/
-     * operaciones no se toca, porque ese cambio no es un técnico cerrando su WO. Si el nuevo
-     * estado es "Finalizado" también se pone `fecha_finalizacion` (antes solo quedaba la de
-     * las WO que ya llegaban finalizadas por el import).
+     * operaciones no se toca, porque ese cambio no es un técnico cerrando su WO. Las fechas de
+     * Siebel no se tocan (ver FECHAS_DE_SIEBEL): solo si Siebel no mandó ninguna se pone la
+     * del momento, porque sin `fecha_finalizacion` la WO no contaría en ningún mes del auxilio.
      */
     public function update(Request $request, WorkOrder $workOrder)
     {
@@ -386,9 +393,9 @@ class WorkOrderController extends Controller
         }
 
         $workOrder->estado = $data['estado'];
-        $workOrder->fecha_estado = now();
+        $workOrder->fecha_estado ??= now();
         if ($data['estado'] === 'Finalizado') {
-            $workOrder->fecha_finalizacion = now();
+            $workOrder->fecha_finalizacion ??= now();
         }
         $workOrder->save();
 
@@ -439,7 +446,8 @@ class WorkOrderController extends Controller
      * Actualización PARCIAL: una columna que no viene en la fila (no existe la llave en el
      * array, no que venga vacía) no se toca si la WO ya existía — así un archivo que solo
      * trae numero_wo + nombre_tecnico, por ejemplo, solo cambia ese dato y conserva el resto.
-     * Si la columna sí viene pero vacía, se interpreta como borrado explícito de ese campo.
+     * Si la columna sí viene pero vacía, se interpreta como borrado explícito de ese campo,
+     * menos en las fechas de Atención y Finalización: esas conservan la que ya había.
      *
      * Si la fila tampoco trae numero_item (import parcial, sin desglose por ítem), el match
      * para actualizar se hace solo por numero_wo, sobre TODAS las filas que ya existan con
@@ -522,7 +530,11 @@ class WorkOrderController extends Controller
                 if (!array_key_exists($campo, $fila)) {
                     continue;
                 }
-                $valores[$campo] = $this->parsearFecha($fila[$campo]);
+                $fecha = $this->parsearFecha($fila[$campo]);
+                if ($fecha === null && in_array($campo, self::FECHAS_DE_SIEBEL, true)) {
+                    continue;
+                }
+                $valores[$campo] = $fecha;
             }
             foreach ($camposEnteros as $campo) {
                 if (!array_key_exists($campo, $fila)) {
@@ -606,9 +618,10 @@ class WorkOrderController extends Controller
         } elseif ($tipo === 'DIRECTO') {
             $anterior = $wo->getOriginal('estado');
             $wo->estado = $anterior === 'Finalizado' ? $anterior : 'Asignado';
-            // Reimportar no pisa lo que se registró al cerrarla (mes del auxilio, solo/acompañado).
+            // Reimportar no pisa lo que se registró al cerrarla (solo/acompañado). La fecha de
+            // finalización sí queda la del archivo: manda Siebel.
             if ($anterior === 'Finalizado') {
-                foreach (['fecha_finalizacion', 'modo_atencion', 'auxiliar'] as $campo) {
+                foreach (['modo_atencion', 'auxiliar'] as $campo) {
                     if ($wo->getOriginal($campo)) {
                         $wo->{$campo} = $wo->getOriginal($campo);
                     }
@@ -635,13 +648,15 @@ class WorkOrderController extends Controller
         return User::whereIn('cedula', $cedulas)->where('cedula', '!=', '')->pluck('aliado_id', 'cedula');
     }
 
+    // La hora queda tal como viene. Solo se convierte la que trae zona ("...Z"), que es como la
+    // manda una pestaña abierta con la versión anterior de la pantalla: sin esto sumaba 5 horas.
     private function parsearFecha($valor): ?string
     {
         if (!$valor || !trim((string) $valor)) {
             return null;
         }
         try {
-            return Carbon::parse($valor)->format('Y-m-d H:i:s');
+            return Carbon::parse($valor)->setTimezone(config('app.timezone'))->format('Y-m-d H:i:s');
         } catch (\Throwable $e) {
             return null;
         }

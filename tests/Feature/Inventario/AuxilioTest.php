@@ -120,7 +120,9 @@ class AuxilioTest extends TestCase
 
         $this->app['auth']->forgetGuards();
         $this->actingAs($admin);
-        $r = $this->getJson('/api/auxilios/reporte')->assertOk()->json('resultados');
+        // Cuenta en el mes en que Siebel dice que se finalizó, no en el que se cerró en el ERP.
+        $this->assertCount(0, $this->getJson('/api/auxilios/reporte')->assertOk()->json('resultados'));
+        $r = $this->getJson('/api/auxilios/reporte?mes=2026-09')->assertOk()->json('resultados');
 
         $this->assertCount(1, $r);
         $this->assertSame('555', $r[0]['cedula']);

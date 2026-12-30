@@ -94,7 +94,7 @@ class WorkOrderEstadoTest extends TestCase
         $this->assertSame('Finalizado', $this->estadoImportado());
     }
 
-    public function test_reimportar_no_cambia_la_fecha_de_finalizacion_de_lo_que_un_directo_ya_cerro(): void
+    public function test_reimportar_deja_la_fecha_de_finalizacion_de_siebel_aunque_el_directo_ya_la_haya_cerrado(): void
     {
         $this->usuario('tecnico', ['cedula' => '555']);
         $this->importar(['cedula_tecnico' => '555', 'fecha_finalizacion' => '2026-09-25 10:00:00']);
@@ -102,7 +102,26 @@ class WorkOrderEstadoTest extends TestCase
 
         $this->importar(['cedula_tecnico' => '555', 'fecha_finalizacion' => '2026-09-25 10:00:00']);
 
-        $this->assertStringStartsWith('2026-11-02', (string) WorkOrder::where('numero_wo', 'WO1')->value('fecha_finalizacion'));
+        $this->assertSame('2026-09-25 10:00:00', WorkOrder::where('numero_wo', 'WO1')->first()->fecha_finalizacion->format('Y-m-d H:i:s'));
+    }
+
+    public function test_cambiar_el_estado_no_modifica_las_fechas_de_siebel(): void
+    {
+        $tecnico = $this->usuario('tecnico', ['cedula' => '555']);
+        $this->importar(['cedula_tecnico' => '555', 'fecha_estado' => '2026-09-25 11:15:06', 'fecha_finalizacion' => '2026-09-25 06:12:00']);
+        $wo = WorkOrder::where('numero_wo', 'WO1')->firstOrFail();
+        $fechas = fn () => [$wo->refresh()->fecha_estado->format('Y-m-d H:i:s'), $wo->fecha_finalizacion->format('Y-m-d H:i:s')];
+
+        foreach ([$tecnico, $this->usuario('admin')] as $quien) {
+            $this->app['auth']->forgetGuards();
+            $this->actingAs($quien);
+            foreach (['Finalizado', 'Asignado', 'Finalizado'] as $estado) {
+                $this->putJson("/api/work-orders/{$wo->id}", ['estado' => $estado, 'modo_atencion' => 'SOLO'])->assertOk();
+
+                $this->assertSame(['2026-09-25 11:15:06', '2026-09-25 06:12:00'], $fechas());
+                $this->assertSame($estado, $wo->estado);
+            }
+        }
     }
 
     public function test_una_wo_de_directo_en_el_estado_atendido_que_ya_no_existe_vuelve_a_asignado(): void

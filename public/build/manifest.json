@@ -6,27 +6,27 @@
       "_vendor-query-BiX6UCuA.js"
     ]
   },
-  "_BotonExportar-BMCakOKz.js": {
-    "file": "assets/BotonExportar-BMCakOKz.js",
+  "_BotonExportar-DLJ4DOUx.js": {
+    "file": "assets/BotonExportar-DLJ4DOUx.js",
     "name": "BotonExportar",
     "imports": [
       "_vendor-query-BiX6UCuA.js",
-      "_excelExport-DaTHnCqd.js"
+      "_excelExport-Dp0WqGnX.js"
     ]
   },
-  "_DocumentosEmpleadoPanel-CptuOadW.js": {
-    "file": "assets/DocumentosEmpleadoPanel-CptuOadW.js",
+  "_DocumentosEmpleadoPanel-DhEp6Obw.js": {
+    "file": "assets/DocumentosEmpleadoPanel-DhEp6Obw.js",
     "name": "DocumentosEmpleadoPanel",
     "imports": [
       "_vendor-query-BiX6UCuA.js",
       "resources/js/app.jsx",
       "_BotonArchivo-Jy6x-AmW.js",
       "_SearchableSelect-CcUcGsYN.js",
-      "_Layout-vZO4Hc2o.js"
+      "_Layout-CpUjJKOw.js"
     ]
   },
-  "_Layout-vZO4Hc2o.js": {
-    "file": "assets/Layout-vZO4Hc2o.js",
+  "_Layout-CpUjJKOw.js": {
+    "file": "assets/Layout-CpUjJKOw.js",
     "name": "Layout",
     "imports": [
       "_vendor-query-BiX6UCuA.js",
@@ -58,8 +58,8 @@
     "file": "assets/empresaProceso-DQOp2fVN.js",
     "name": "empresaProceso"
   },
-  "_excelExport-DaTHnCqd.js": {
-    "file": "assets/excelExport-DaTHnCqd.js",
+  "_excelExport-Dp0WqGnX.js": {
+    "file": "assets/excelExport-Dp0WqGnX.js",
     "name": "excelExport",
     "imports": [
       "resources/js/app.jsx"
@@ -68,12 +68,12 @@
       "node_modules/xlsx/xlsx.mjs"
     ]
   },
-  "_excelImport-CgZuMwPx.js": {
-    "file": "assets/excelImport-CgZuMwPx.js",
+  "_excelImport-DJb8zDnk.js": {
+    "file": "assets/excelImport-DJb8zDnk.js",
     "name": "excelImport",
     "imports": [
       "resources/js/app.jsx",
-      "_excelExport-DaTHnCqd.js"
+      "_excelExport-Dp0WqGnX.js"
     ],
     "dynamicImports": [
       "node_modules/xlsx/xlsx.mjs"
@@ -83,13 +83,13 @@
     "file": "assets/imageCompress-CYWAKwTk.js",
     "name": "imageCompress"
   },
-  "_useAcciones-DWIenT3V.js": {
-    "file": "assets/useAcciones-DWIenT3V.js",
+  "_useAcciones-C024G_Ct.js": {
+    "file": "assets/useAcciones-C024G_Ct.js",
     "name": "useAcciones",
     "imports": [
       "_vendor-query-BiX6UCuA.js",
       "resources/js/app.jsx",
-      "_Layout-vZO4Hc2o.js"
+      "_Layout-CpUjJKOw.js"
     ]
   },
   "_useDebounce-XmSYxFlI.js": {
@@ -130,7 +130,7 @@
     ]
   },
   "resources/js/app.jsx": {
-    "file": "assets/app-Di_sVRgx.js",
+    "file": "assets/app-Du1RCz7C.js",
     "name": "app",
     "src": "resources/js/app.jsx",
     "isEntry": true,
@@ -189,7 +189,7 @@
     ]
   },
   "resources/js/pages/AliadosCrud.jsx": {
-    "file": "assets/AliadosCrud-BMruEa6R.js",
+    "file": "assets/AliadosCrud-QiqwNrKT.js",
     "name": "AliadosCrud",
     "src": "resources/js/pages/AliadosCrud.jsx",
     "isDynamicEntry": true,
@@ -198,9 +198,9 @@
       "_useDebounce-XmSYxFlI.js",
       "resources/js/app.jsx",
       "_SelectBuscable-DOvSJYLF.js",
-      "_useAcciones-DWIenT3V.js",
+      "_useAcciones-C024G_Ct.js",
       "resources/js/pages/WorkOrdersCrud.jsx",
-      "_Layout-vZO4Hc2o.js",
+      "_Layout-CpUjJKOw.js",
       "_vendor-router-CYk8_kj_.js"
     ],
     "css": [
@@ -208,7 +208,7 @@
     ]
   },
   "resources/js/pages/AnexosAuxiliosCrud.jsx": {
-    "file": "assets/AnexosAuxiliosCrud-BgssT8kn.js",
+    "file": "assets/AnexosAuxiliosCrud-C0asufy9.js",
     "name": "AnexosAuxiliosCrud",
     "src": "resources/js/pages/AnexosAuxiliosCrud.jsx",
     "isDynamicEntry": true,
@@ -216,8 +216,8 @@
       "_vendor-query-BiX6UCuA.js",
       "_useDebounce-XmSYxFlI.js",
       "resources/js/app.jsx",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_vendor-router-CYk8_kj_.js"
     ],
     "css": [
@@ -225,7 +225,7 @@
     ]
   },
   "resources/js/pages/AprobacionTrasladoCrud.jsx": {
-    "file": "assets/AprobacionTrasladoCrud-BbpXQ8YN.js",
+    "file": "assets/AprobacionTrasladoCrud-C4VS61GM.js",
     "name": "AprobacionTrasladoCrud",
     "src": "resources/js/pages/AprobacionTrasladoCrud.jsx",
     "isDynamicEntry": true,
@@ -233,8 +233,8 @@
       "_vendor-query-BiX6UCuA.js",
       "_useDebounce-XmSYxFlI.js",
       "resources/js/app.jsx",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_vendor-router-CYk8_kj_.js"
     ],
     "css": [
@@ -242,7 +242,7 @@
     ]
   },
   "resources/js/pages/AsignacionInventarioCrud.jsx": {
-    "file": "assets/AsignacionInventarioCrud-CCz7NSXQ.js",
+    "file": "assets/AsignacionInventarioCrud-DsgPFxV7.js",
     "name": "AsignacionInventarioCrud",
     "src": "resources/js/pages/AsignacionInventarioCrud.jsx",
     "isDynamicEntry": true,
@@ -250,8 +250,8 @@
       "_vendor-query-BiX6UCuA.js",
       "_useDebounce-XmSYxFlI.js",
       "resources/js/app.jsx",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_SelectBuscable-DOvSJYLF.js",
       "_vendor-router-CYk8_kj_.js"
     ],
@@ -260,7 +260,7 @@
     ]
   },
   "resources/js/pages/AsignacionPedidosCrud.jsx": {
-    "file": "assets/AsignacionPedidosCrud-ggp_kIeE.js",
+    "file": "assets/AsignacionPedidosCrud-DA5-Hw4Z.js",
     "name": "AsignacionPedidosCrud",
     "src": "resources/js/pages/AsignacionPedidosCrud.jsx",
     "isDynamicEntry": true,
@@ -268,8 +268,8 @@
       "_vendor-query-BiX6UCuA.js",
       "_useDebounce-XmSYxFlI.js",
       "resources/js/app.jsx",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_SelectBuscable-DOvSJYLF.js",
       "_vendor-router-CYk8_kj_.js"
     ],
@@ -278,7 +278,7 @@
     ]
   },
   "resources/js/pages/AsignacionesOperativasCrud.jsx": {
-    "file": "assets/AsignacionesOperativasCrud-DwDJ4Uri.js",
+    "file": "assets/AsignacionesOperativasCrud-BuxwkMNF.js",
     "name": "AsignacionesOperativasCrud",
     "src": "resources/js/pages/AsignacionesOperativasCrud.jsx",
     "isDynamicEntry": true,
@@ -286,8 +286,8 @@
       "_vendor-query-BiX6UCuA.js",
       "_useDebounce-XmSYxFlI.js",
       "resources/js/app.jsx",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_SearchableSelect-CcUcGsYN.js",
       "_vendor-router-CYk8_kj_.js"
     ],
@@ -296,15 +296,15 @@
     ]
   },
   "resources/js/pages/AuditoriaCrud.jsx": {
-    "file": "assets/AuditoriaCrud-Bldr7MeY.js",
+    "file": "assets/AuditoriaCrud-TFkE6V2j.js",
     "name": "AuditoriaCrud",
     "src": "resources/js/pages/AuditoriaCrud.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
       "_vendor-query-BiX6UCuA.js",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_SelectBuscable-DOvSJYLF.js",
       "_vendor-router-CYk8_kj_.js"
     ],
@@ -316,7 +316,7 @@
     ]
   },
   "resources/js/pages/AuxiliosCrud.jsx": {
-    "file": "assets/AuxiliosCrud-C5KYKE0E.js",
+    "file": "assets/AuxiliosCrud-BgNWLqIw.js",
     "name": "AuxiliosCrud",
     "src": "resources/js/pages/AuxiliosCrud.jsx",
     "isDynamicEntry": true,
@@ -324,8 +324,8 @@
       "_vendor-query-BiX6UCuA.js",
       "_useDebounce-XmSYxFlI.js",
       "resources/js/app.jsx",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_vendor-router-CYk8_kj_.js"
     ],
     "css": [
@@ -333,7 +333,7 @@
     ]
   },
   "resources/js/pages/AvalesContratacionCrud.jsx": {
-    "file": "assets/AvalesContratacionCrud-CzlWzQh5.js",
+    "file": "assets/AvalesContratacionCrud-DbzksW-3.js",
     "name": "AvalesContratacionCrud",
     "src": "resources/js/pages/AvalesContratacionCrud.jsx",
     "isDynamicEntry": true,
@@ -341,9 +341,9 @@
       "_vendor-query-BiX6UCuA.js",
       "_useDebounce-XmSYxFlI.js",
       "resources/js/app.jsx",
-      "_useAcciones-DWIenT3V.js",
+      "_useAcciones-C024G_Ct.js",
       "_SearchableSelect-CcUcGsYN.js",
-      "_Layout-vZO4Hc2o.js",
+      "_Layout-CpUjJKOw.js",
       "_SelectBuscable-DOvSJYLF.js",
       "_vendor-router-CYk8_kj_.js"
     ],
@@ -352,41 +352,41 @@
     ]
   },
   "resources/js/pages/BaseIngresoCrud.jsx": {
-    "file": "assets/BaseIngresoCrud-CpMSe4EV.js",
+    "file": "assets/BaseIngresoCrud-CQND5SAu.js",
     "name": "BaseIngresoCrud",
     "src": "resources/js/pages/BaseIngresoCrud.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-query-BiX6UCuA.js",
-      "_useAcciones-DWIenT3V.js",
+      "_useAcciones-C024G_Ct.js",
       "_useDebounce-XmSYxFlI.js",
       "resources/js/app.jsx",
       "_SearchableSelect-CcUcGsYN.js",
-      "_Layout-vZO4Hc2o.js",
+      "_Layout-CpUjJKOw.js",
       "_SelectBuscable-DOvSJYLF.js",
-      "_BotonExportar-BMCakOKz.js",
+      "_BotonExportar-DLJ4DOUx.js",
       "_vendor-router-CYk8_kj_.js",
-      "_excelExport-DaTHnCqd.js"
+      "_excelExport-Dp0WqGnX.js"
     ],
     "css": [
       "assets/app-CA1gYa2z.css"
     ]
   },
   "resources/js/pages/CandidatosCrud.jsx": {
-    "file": "assets/CandidatosCrud-nNVa-3qy.js",
+    "file": "assets/CandidatosCrud-dv7yXG2Y.js",
     "name": "CandidatosCrud",
     "src": "resources/js/pages/CandidatosCrud.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-query-BiX6UCuA.js",
       "_useDebounce-XmSYxFlI.js",
-      "_BotonExportar-BMCakOKz.js",
+      "_BotonExportar-DLJ4DOUx.js",
       "resources/js/app.jsx",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_SearchableSelect-CcUcGsYN.js",
       "_SelectBuscable-DOvSJYLF.js",
-      "_excelExport-DaTHnCqd.js",
+      "_excelExport-Dp0WqGnX.js",
       "_vendor-router-CYk8_kj_.js"
     ],
     "css": [
@@ -394,7 +394,7 @@
     ]
   },
   "resources/js/pages/CargosCrud.jsx": {
-    "file": "assets/CargosCrud-C5ZRrt_6.js",
+    "file": "assets/CargosCrud-Bq1v5JlC.js",
     "name": "CargosCrud",
     "src": "resources/js/pages/CargosCrud.jsx",
     "isDynamicEntry": true,
@@ -402,8 +402,8 @@
       "_vendor-query-BiX6UCuA.js",
       "_useDebounce-XmSYxFlI.js",
       "resources/js/app.jsx",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_vendor-router-CYk8_kj_.js"
     ],
     "css": [
@@ -411,7 +411,7 @@
     ]
   },
   "resources/js/pages/CategoriaProductoCrud.jsx": {
-    "file": "assets/CategoriaProductoCrud-CJTMGNs7.js",
+    "file": "assets/CategoriaProductoCrud-8kLZhBAF.js",
     "name": "CategoriaProductoCrud",
     "src": "resources/js/pages/CategoriaProductoCrud.jsx",
     "isDynamicEntry": true,
@@ -419,8 +419,8 @@
       "_vendor-query-BiX6UCuA.js",
       "_useDebounce-XmSYxFlI.js",
       "resources/js/app.jsx",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_vendor-router-CYk8_kj_.js"
     ],
     "css": [
@@ -428,7 +428,7 @@
     ]
   },
   "resources/js/pages/CentrosCostosCrud.jsx": {
-    "file": "assets/CentrosCostosCrud-D63m_yar.js",
+    "file": "assets/CentrosCostosCrud-Cl5Hqjam.js",
     "name": "CentrosCostosCrud",
     "src": "resources/js/pages/CentrosCostosCrud.jsx",
     "isDynamicEntry": true,
@@ -436,8 +436,8 @@
       "_vendor-query-BiX6UCuA.js",
       "_useDebounce-XmSYxFlI.js",
       "resources/js/app.jsx",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_vendor-router-CYk8_kj_.js"
     ],
     "css": [
@@ -445,7 +445,7 @@
     ]
   },
   "resources/js/pages/ClasesPedidoCrud.jsx": {
-    "file": "assets/ClasesPedidoCrud-rVIJGB76.js",
+    "file": "assets/ClasesPedidoCrud-CGFlC00d.js",
     "name": "ClasesPedidoCrud",
     "src": "resources/js/pages/ClasesPedidoCrud.jsx",
     "isDynamicEntry": true,
@@ -453,8 +453,8 @@
       "_vendor-query-BiX6UCuA.js",
       "_useDebounce-XmSYxFlI.js",
       "resources/js/app.jsx",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_vendor-router-CYk8_kj_.js"
     ],
     "css": [
@@ -462,15 +462,15 @@
     ]
   },
   "resources/js/pages/ComprasCrud.jsx": {
-    "file": "assets/ComprasCrud-DTpOJGwB.js",
+    "file": "assets/ComprasCrud-CbmNlew7.js",
     "name": "ComprasCrud",
     "src": "resources/js/pages/ComprasCrud.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-query-BiX6UCuA.js",
       "resources/js/app.jsx",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_SearchableSelect-CcUcGsYN.js",
       "_SelectBuscable-DOvSJYLF.js",
       "_vendor-router-CYk8_kj_.js"
@@ -480,7 +480,7 @@
     ]
   },
   "resources/js/pages/ConceptosPedidoCrud.jsx": {
-    "file": "assets/ConceptosPedidoCrud-3y_YxmmH.js",
+    "file": "assets/ConceptosPedidoCrud-DLd4rTRL.js",
     "name": "ConceptosPedidoCrud",
     "src": "resources/js/pages/ConceptosPedidoCrud.jsx",
     "isDynamicEntry": true,
@@ -488,8 +488,8 @@
       "_vendor-query-BiX6UCuA.js",
       "_useDebounce-XmSYxFlI.js",
       "resources/js/app.jsx",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_vendor-router-CYk8_kj_.js"
     ],
     "css": [
@@ -497,7 +497,7 @@
     ]
   },
   "resources/js/pages/ContratosCrud.jsx": {
-    "file": "assets/ContratosCrud-7m0hXW6r.js",
+    "file": "assets/ContratosCrud-4OeJyXNY.js",
     "name": "ContratosCrud",
     "src": "resources/js/pages/ContratosCrud.jsx",
     "isDynamicEntry": true,
@@ -506,12 +506,12 @@
       "_vendor-query-BiX6UCuA.js",
       "_useDebounce-XmSYxFlI.js",
       "_SearchableSelect-CcUcGsYN.js",
-      "_DocumentosEmpleadoPanel-CptuOadW.js",
+      "_DocumentosEmpleadoPanel-DhEp6Obw.js",
       "_BotonArchivo-Jy6x-AmW.js",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
-      "_excelExport-DaTHnCqd.js",
-      "_excelImport-CgZuMwPx.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
+      "_excelExport-Dp0WqGnX.js",
+      "_excelImport-DJb8zDnk.js",
       "_imageCompress-CYWAKwTk.js",
       "_SelectBuscable-DOvSJYLF.js",
       "_vendor-router-CYk8_kj_.js"
@@ -524,15 +524,15 @@
     ]
   },
   "resources/js/pages/CronogramaDotacion.jsx": {
-    "file": "assets/CronogramaDotacion-C97_gaZh.js",
+    "file": "assets/CronogramaDotacion-CXz1OrF4.js",
     "name": "CronogramaDotacion",
     "src": "resources/js/pages/CronogramaDotacion.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-query-BiX6UCuA.js",
       "resources/js/app.jsx",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_SelectBuscable-DOvSJYLF.js",
       "_vendor-router-CYk8_kj_.js"
     ],
@@ -541,13 +541,13 @@
     ]
   },
   "resources/js/pages/Dashboard.jsx": {
-    "file": "assets/Dashboard-DNSWx8e7.js",
+    "file": "assets/Dashboard-CKgezrVa.js",
     "name": "Dashboard",
     "src": "resources/js/pages/Dashboard.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-query-BiX6UCuA.js",
-      "_Layout-vZO4Hc2o.js",
+      "_Layout-CpUjJKOw.js",
       "resources/js/app.jsx",
       "_vendor-router-CYk8_kj_.js"
     ],
@@ -556,7 +556,7 @@
     ]
   },
   "resources/js/pages/EmpleadoresCrud.jsx": {
-    "file": "assets/EmpleadoresCrud-DURCg6bP.js",
+    "file": "assets/EmpleadoresCrud-Dnl9Q1AY.js",
     "name": "EmpleadoresCrud",
     "src": "resources/js/pages/EmpleadoresCrud.jsx",
     "isDynamicEntry": true,
@@ -564,9 +564,9 @@
       "_vendor-query-BiX6UCuA.js",
       "_useDebounce-XmSYxFlI.js",
       "resources/js/app.jsx",
-      "_useAcciones-DWIenT3V.js",
+      "_useAcciones-C024G_Ct.js",
       "_SearchableSelect-CcUcGsYN.js",
-      "_Layout-vZO4Hc2o.js",
+      "_Layout-CpUjJKOw.js",
       "_SelectBuscable-DOvSJYLF.js",
       "_vendor-router-CYk8_kj_.js"
     ],
@@ -575,7 +575,7 @@
     ]
   },
   "resources/js/pages/EmpleadosCrud.jsx": {
-    "file": "assets/EmpleadosCrud-LZZNS-RG.js",
+    "file": "assets/EmpleadosCrud-BKJHkI0K.js",
     "name": "EmpleadosCrud",
     "src": "resources/js/pages/EmpleadosCrud.jsx",
     "isDynamicEntry": true,
@@ -584,11 +584,11 @@
       "_useDebounce-XmSYxFlI.js",
       "_SearchableSelect-CcUcGsYN.js",
       "resources/js/app.jsx",
-      "_excelExport-DaTHnCqd.js",
+      "_excelExport-Dp0WqGnX.js",
       "_imageCompress-CYWAKwTk.js",
-      "_excelImport-CgZuMwPx.js",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_excelImport-DJb8zDnk.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_SelectBuscable-DOvSJYLF.js",
       "_vendor-router-CYk8_kj_.js"
     ],
@@ -597,7 +597,7 @@
     ]
   },
   "resources/js/pages/EmpresasCrud.jsx": {
-    "file": "assets/EmpresasCrud-BYxj6FcP.js",
+    "file": "assets/EmpresasCrud-Boag2-fF.js",
     "name": "EmpresasCrud",
     "src": "resources/js/pages/EmpresasCrud.jsx",
     "isDynamicEntry": true,
@@ -605,8 +605,8 @@
       "_vendor-query-BiX6UCuA.js",
       "_useDebounce-XmSYxFlI.js",
       "resources/js/app.jsx",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_vendor-router-CYk8_kj_.js"
     ],
     "css": [
@@ -614,7 +614,7 @@
     ]
   },
   "resources/js/pages/InventarioActivosCrud.jsx": {
-    "file": "assets/InventarioActivosCrud-Dy43_qtb.js",
+    "file": "assets/InventarioActivosCrud-g0M6OVjX.js",
     "name": "InventarioActivosCrud",
     "src": "resources/js/pages/InventarioActivosCrud.jsx",
     "isDynamicEntry": true,
@@ -624,8 +624,8 @@
       "resources/js/app.jsx",
       "_vendor-router-CYk8_kj_.js",
       "_useDebounce-XmSYxFlI.js",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_SearchableSelect-CcUcGsYN.js",
       "_SelectBuscable-DOvSJYLF.js"
     ],
@@ -634,7 +634,7 @@
     ]
   },
   "resources/js/pages/InventarioCategoriaCrud.jsx": {
-    "file": "assets/InventarioCategoriaCrud-ByRpf2jX.js",
+    "file": "assets/InventarioCategoriaCrud-CNifQJqn.js",
     "name": "InventarioCategoriaCrud",
     "src": "resources/js/pages/InventarioCategoriaCrud.jsx",
     "isDynamicEntry": true,
@@ -642,8 +642,8 @@
       "resources/js/app.jsx",
       "_vendor-query-BiX6UCuA.js",
       "_useDebounce-XmSYxFlI.js",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_SearchableSelect-CcUcGsYN.js",
       "_SelectBuscable-DOvSJYLF.js",
       "_vendor-router-CYk8_kj_.js"
@@ -658,16 +658,16 @@
     ]
   },
   "resources/js/pages/InventarioEmpleadoCrud.jsx": {
-    "file": "assets/InventarioEmpleadoCrud-H_nlQ6oh.js",
+    "file": "assets/InventarioEmpleadoCrud-myqnFfFX.js",
     "name": "InventarioEmpleadoCrud",
     "src": "resources/js/pages/InventarioEmpleadoCrud.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
       "_vendor-query-BiX6UCuA.js",
-      "_useAcciones-DWIenT3V.js",
+      "_useAcciones-C024G_Ct.js",
       "_SearchableSelect-CcUcGsYN.js",
-      "_Layout-vZO4Hc2o.js",
+      "_Layout-CpUjJKOw.js",
       "_vendor-router-CYk8_kj_.js"
     ],
     "dynamicImports": [
@@ -678,7 +678,7 @@
     ]
   },
   "resources/js/pages/InventarioEppCrud.jsx": {
-    "file": "assets/InventarioEppCrud-ZJLNd4Rk.js",
+    "file": "assets/InventarioEppCrud-MzYEt6Mz.js",
     "name": "InventarioEppCrud",
     "src": "resources/js/pages/InventarioEppCrud.jsx",
     "isDynamicEntry": true,
@@ -688,8 +688,8 @@
       "resources/js/app.jsx",
       "_vendor-router-CYk8_kj_.js",
       "_useDebounce-XmSYxFlI.js",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_SearchableSelect-CcUcGsYN.js",
       "_SelectBuscable-DOvSJYLF.js"
     ],
@@ -698,7 +698,7 @@
     ]
   },
   "resources/js/pages/InventarioEquiposCrud.jsx": {
-    "file": "assets/InventarioEquiposCrud-BeeKfheS.js",
+    "file": "assets/InventarioEquiposCrud-DxPfavIV.js",
     "name": "InventarioEquiposCrud",
     "src": "resources/js/pages/InventarioEquiposCrud.jsx",
     "isDynamicEntry": true,
@@ -708,8 +708,8 @@
       "resources/js/app.jsx",
       "_vendor-router-CYk8_kj_.js",
       "_useDebounce-XmSYxFlI.js",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_SearchableSelect-CcUcGsYN.js",
       "_SelectBuscable-DOvSJYLF.js"
     ],
@@ -718,7 +718,7 @@
     ]
   },
   "resources/js/pages/InventarioGeneralCrud.jsx": {
-    "file": "assets/InventarioGeneralCrud-Hgo1o8hg.js",
+    "file": "assets/InventarioGeneralCrud-BUIPTbQL.js",
     "name": "InventarioGeneralCrud",
     "src": "resources/js/pages/InventarioGeneralCrud.jsx",
     "isDynamicEntry": true,
@@ -728,8 +728,8 @@
       "resources/js/app.jsx",
       "_vendor-router-CYk8_kj_.js",
       "_useDebounce-XmSYxFlI.js",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_SearchableSelect-CcUcGsYN.js",
       "_SelectBuscable-DOvSJYLF.js"
     ],
@@ -738,7 +738,7 @@
     ]
   },
   "resources/js/pages/InventarioHerramientasCrud.jsx": {
-    "file": "assets/InventarioHerramientasCrud-B02Hytww.js",
+    "file": "assets/InventarioHerramientasCrud-BY7qjvzA.js",
     "name": "InventarioHerramientasCrud",
     "src": "resources/js/pages/InventarioHerramientasCrud.jsx",
     "isDynamicEntry": true,
@@ -748,8 +748,8 @@
       "resources/js/app.jsx",
       "_vendor-router-CYk8_kj_.js",
       "_useDebounce-XmSYxFlI.js",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_SearchableSelect-CcUcGsYN.js",
       "_SelectBuscable-DOvSJYLF.js"
     ],
@@ -758,7 +758,7 @@
     ]
   },
   "resources/js/pages/InventarioMaterialesCrud.jsx": {
-    "file": "assets/InventarioMaterialesCrud-BQq1AGSs.js",
+    "file": "assets/InventarioMaterialesCrud-CK4TmttI.js",
     "name": "InventarioMaterialesCrud",
     "src": "resources/js/pages/InventarioMaterialesCrud.jsx",
     "isDynamicEntry": true,
@@ -768,8 +768,8 @@
       "resources/js/app.jsx",
       "_vendor-router-CYk8_kj_.js",
       "_useDebounce-XmSYxFlI.js",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_SearchableSelect-CcUcGsYN.js",
       "_SelectBuscable-DOvSJYLF.js"
     ],
@@ -778,7 +778,7 @@
     ]
   },
   "resources/js/pages/Login.jsx": {
-    "file": "assets/Login-BuoVJpVc.js",
+    "file": "assets/Login-11sp0Sf5.js",
     "name": "Login",
     "src": "resources/js/pages/Login.jsx",
     "isDynamicEntry": true,
@@ -792,15 +792,15 @@
     ]
   },
   "resources/js/pages/Module.jsx": {
-    "file": "assets/Module-Bct3hyVi.js",
+    "file": "assets/Module-sCTk2_zf.js",
     "name": "Module",
     "src": "resources/js/pages/Module.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-query-BiX6UCuA.js",
-      "_Layout-vZO4Hc2o.js",
+      "_Layout-CpUjJKOw.js",
       "resources/js/app.jsx",
-      "_useAcciones-DWIenT3V.js",
+      "_useAcciones-C024G_Ct.js",
       "resources/js/pages/VerYCrearParametrosCrud.jsx",
       "_useDebounce-XmSYxFlI.js",
       "_SearchableSelect-CcUcGsYN.js",
@@ -811,15 +811,15 @@
     ]
   },
   "resources/js/pages/OrdenCompraCrud.jsx": {
-    "file": "assets/OrdenCompraCrud-Cf0lll5V.js",
+    "file": "assets/OrdenCompraCrud-DbXO7Ewc.js",
     "name": "OrdenCompraCrud",
     "src": "resources/js/pages/OrdenCompraCrud.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
       "_vendor-query-BiX6UCuA.js",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_SelectBuscable-DOvSJYLF.js",
       "_dotacion-B_sfVD1b.js",
       "_vendor-router-CYk8_kj_.js"
@@ -832,7 +832,7 @@
     ]
   },
   "resources/js/pages/PedidosAutomaticosCrud.jsx": {
-    "file": "assets/PedidosAutomaticosCrud-B-fgmxpJ.js",
+    "file": "assets/PedidosAutomaticosCrud-Puant7gW.js",
     "name": "PedidosAutomaticosCrud",
     "src": "resources/js/pages/PedidosAutomaticosCrud.jsx",
     "isDynamicEntry": true,
@@ -841,8 +841,8 @@
       "_vendor-query-BiX6UCuA.js",
       "_vendor-router-CYk8_kj_.js",
       "_useDebounce-XmSYxFlI.js",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_SelectBuscable-DOvSJYLF.js",
       "_dotacion-B_sfVD1b.js"
     ],
@@ -856,18 +856,18 @@
     ]
   },
   "resources/js/pages/PedidosCrud.jsx": {
-    "file": "assets/PedidosCrud-D68DwwiL.js",
+    "file": "assets/PedidosCrud-CqbuIB_D.js",
     "name": "PedidosCrud",
     "src": "resources/js/pages/PedidosCrud.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-query-BiX6UCuA.js",
       "resources/js/app.jsx",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_SearchableSelect-CcUcGsYN.js",
       "_SelectBuscable-DOvSJYLF.js",
-      "_excelExport-DaTHnCqd.js",
+      "_excelExport-Dp0WqGnX.js",
       "_vendor-router-CYk8_kj_.js"
     ],
     "css": [
@@ -875,15 +875,15 @@
     ]
   },
   "resources/js/pages/PedidosGlobalesCrud.jsx": {
-    "file": "assets/PedidosGlobalesCrud-BmlAhBGD.js",
+    "file": "assets/PedidosGlobalesCrud-DkmzD1l-.js",
     "name": "PedidosGlobalesCrud",
     "src": "resources/js/pages/PedidosGlobalesCrud.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
       "_vendor-query-BiX6UCuA.js",
-      "_Layout-vZO4Hc2o.js",
-      "_useAcciones-DWIenT3V.js",
+      "_Layout-CpUjJKOw.js",
+      "_useAcciones-C024G_Ct.js",
       "_SelectBuscable-DOvSJYLF.js",
       "_dotacion-B_sfVD1b.js",
       "_vendor-router-CYk8_kj_.js"
@@ -898,15 +898,15 @@
     ]
   },
   "resources/js/pages/PermisosCrud.jsx": {
-    "file": "assets/PermisosCrud-BPo57VEY.js",
+    "file": "assets/PermisosCrud-B6tYVbyG.js",
     "name": "PermisosCrud",
     "src": "resources/js/pages/PermisosCrud.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-query-BiX6UCuA.js",
       "resources/js/app.jsx",
-      "_Layout-vZO4Hc2o.js",
-      "_useAcciones-DWIenT3V.js",
+      "_Layout-CpUjJKOw.js",
+      "_useAcciones-C024G_Ct.js",
       "_vendor-router-CYk8_kj_.js"
     ],
     "css": [
@@ -914,16 +914,16 @@
     ]
   },
   "resources/js/pages/ProductosDotacion.jsx": {
-    "file": "assets/ProductosDotacion-BSMAGBvF.js",
+    "file": "assets/ProductosDotacion-1IGakdz2.js",
     "name": "ProductosDotacion",
     "src": "resources/js/pages/ProductosDotacion.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
       "_vendor-query-BiX6UCuA.js",
-      "_useAcciones-DWIenT3V.js",
+      "_useAcciones-C024G_Ct.js",
       "_useDebounce-XmSYxFlI.js",
-      "_Layout-vZO4Hc2o.js",
+      "_Layout-CpUjJKOw.js",
       "_SearchableSelect-CcUcGsYN.js",
       "_SelectBuscable-DOvSJYLF.js",
       "_dotacion-B_sfVD1b.js",
@@ -938,7 +938,7 @@
     ]
   },
   "resources/js/pages/ProveedoresCrud.jsx": {
-    "file": "assets/ProveedoresCrud-vRtXiCRN.js",
+    "file": "assets/ProveedoresCrud-CxbXQC4b.js",
     "name": "ProveedoresCrud",
     "src": "resources/js/pages/ProveedoresCrud.jsx",
     "isDynamicEntry": true,
@@ -946,8 +946,8 @@
       "_vendor-query-BiX6UCuA.js",
       "_useDebounce-XmSYxFlI.js",
       "resources/js/app.jsx",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_SelectBuscable-DOvSJYLF.js",
       "_vendor-router-CYk8_kj_.js"
     ],
@@ -956,7 +956,7 @@
     ]
   },
   "resources/js/pages/ProyectosCrud.jsx": {
-    "file": "assets/ProyectosCrud-CvoswS1c.js",
+    "file": "assets/ProyectosCrud-B3DWdYM6.js",
     "name": "ProyectosCrud",
     "src": "resources/js/pages/ProyectosCrud.jsx",
     "isDynamicEntry": true,
@@ -964,8 +964,8 @@
       "_vendor-query-BiX6UCuA.js",
       "_useDebounce-XmSYxFlI.js",
       "resources/js/app.jsx",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_SelectBuscable-DOvSJYLF.js",
       "_vendor-router-CYk8_kj_.js"
     ],
@@ -974,7 +974,7 @@
     ]
   },
   "resources/js/pages/RegionalesCrud.jsx": {
-    "file": "assets/RegionalesCrud-RH30-hwR.js",
+    "file": "assets/RegionalesCrud-C0xDmY4r.js",
     "name": "RegionalesCrud",
     "src": "resources/js/pages/RegionalesCrud.jsx",
     "isDynamicEntry": true,
@@ -982,8 +982,8 @@
       "_vendor-query-BiX6UCuA.js",
       "_useDebounce-XmSYxFlI.js",
       "resources/js/app.jsx",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_vendor-router-CYk8_kj_.js"
     ],
     "css": [
@@ -991,15 +991,15 @@
     ]
   },
   "resources/js/pages/RespuestasFormularioCrud.jsx": {
-    "file": "assets/RespuestasFormularioCrud-no4x4zCS.js",
+    "file": "assets/RespuestasFormularioCrud-DBk0THEy.js",
     "name": "RespuestasFormularioCrud",
     "src": "resources/js/pages/RespuestasFormularioCrud.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-query-BiX6UCuA.js",
       "resources/js/app.jsx",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_vendor-router-CYk8_kj_.js"
     ],
     "css": [
@@ -1007,7 +1007,7 @@
     ]
   },
   "resources/js/pages/SeguimientoMedicoCrud.jsx": {
-    "file": "assets/SeguimientoMedicoCrud-PCXHVQT0.js",
+    "file": "assets/SeguimientoMedicoCrud-DbuxXmrt.js",
     "name": "SeguimientoMedicoCrud",
     "src": "resources/js/pages/SeguimientoMedicoCrud.jsx",
     "isDynamicEntry": true,
@@ -1015,10 +1015,10 @@
       "_vendor-query-BiX6UCuA.js",
       "_useDebounce-XmSYxFlI.js",
       "resources/js/app.jsx",
-      "_DocumentosEmpleadoPanel-CptuOadW.js",
+      "_DocumentosEmpleadoPanel-DhEp6Obw.js",
       "_BotonArchivo-Jy6x-AmW.js",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_SelectBuscable-DOvSJYLF.js",
       "_vendor-router-CYk8_kj_.js",
       "_SearchableSelect-CcUcGsYN.js"
@@ -1028,34 +1028,34 @@
     ]
   },
   "resources/js/pages/SeleccionCrud.jsx": {
-    "file": "assets/SeleccionCrud-uZGQk0co.js",
+    "file": "assets/SeleccionCrud-BDTHmkyR.js",
     "name": "SeleccionCrud",
     "src": "resources/js/pages/SeleccionCrud.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-query-BiX6UCuA.js",
-      "_useAcciones-DWIenT3V.js",
+      "_useAcciones-C024G_Ct.js",
       "resources/js/app.jsx",
       "_SearchableSelect-CcUcGsYN.js",
-      "_Layout-vZO4Hc2o.js",
-      "_BotonExportar-BMCakOKz.js",
+      "_Layout-CpUjJKOw.js",
+      "_BotonExportar-DLJ4DOUx.js",
       "_vendor-router-CYk8_kj_.js",
-      "_excelExport-DaTHnCqd.js"
+      "_excelExport-Dp0WqGnX.js"
     ],
     "css": [
       "assets/app-CA1gYa2z.css"
     ]
   },
   "resources/js/pages/Submodule.jsx": {
-    "file": "assets/Submodule-CCUL-V4A.js",
+    "file": "assets/Submodule-D2Ulf82F.js",
     "name": "Submodule",
     "src": "resources/js/pages/Submodule.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
       "_vendor-query-BiX6UCuA.js",
-      "_Layout-vZO4Hc2o.js",
-      "_useAcciones-DWIenT3V.js",
+      "_Layout-CpUjJKOw.js",
+      "_useAcciones-C024G_Ct.js",
       "_vendor-router-CYk8_kj_.js"
     ],
     "dynamicImports": [
@@ -1113,7 +1113,7 @@
     ]
   },
   "resources/js/pages/TiposProductoCrud.jsx": {
-    "file": "assets/TiposProductoCrud-D0hwofBz.js",
+    "file": "assets/TiposProductoCrud-CqSKmuiw.js",
     "name": "TiposProductoCrud",
     "src": "resources/js/pages/TiposProductoCrud.jsx",
     "isDynamicEntry": true,
@@ -1121,8 +1121,8 @@
       "_vendor-query-BiX6UCuA.js",
       "_useDebounce-XmSYxFlI.js",
       "resources/js/app.jsx",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_SelectBuscable-DOvSJYLF.js",
       "_vendor-router-CYk8_kj_.js"
     ],
@@ -1131,7 +1131,7 @@
     ]
   },
   "resources/js/pages/TrazabilidadPedidos.jsx": {
-    "file": "assets/TrazabilidadPedidos-B69aHSWx.js",
+    "file": "assets/TrazabilidadPedidos-Ch_pq865.js",
     "name": "TrazabilidadPedidos",
     "src": "resources/js/pages/TrazabilidadPedidos.jsx",
     "isDynamicEntry": true,
@@ -1139,7 +1139,7 @@
       "_vendor-query-BiX6UCuA.js",
       "resources/js/app.jsx",
       "_SearchableSelect-CcUcGsYN.js",
-      "_Layout-vZO4Hc2o.js",
+      "_Layout-CpUjJKOw.js",
       "_vendor-router-CYk8_kj_.js"
     ],
     "css": [
@@ -1147,7 +1147,7 @@
     ]
   },
   "resources/js/pages/VehiculosCrud.jsx": {
-    "file": "assets/VehiculosCrud-Cej437bT.js",
+    "file": "assets/VehiculosCrud-9f3WsVOX.js",
     "name": "VehiculosCrud",
     "src": "resources/js/pages/VehiculosCrud.jsx",
     "isDynamicEntry": true,
@@ -1155,8 +1155,8 @@
       "_vendor-query-BiX6UCuA.js",
       "_useDebounce-XmSYxFlI.js",
       "resources/js/app.jsx",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_SelectBuscable-DOvSJYLF.js",
       "_BotonArchivo-Jy6x-AmW.js",
       "_vendor-router-CYk8_kj_.js"
@@ -1166,15 +1166,15 @@
     ]
   },
   "resources/js/pages/VerYCrearParametrosCrud.jsx": {
-    "file": "assets/VerYCrearParametrosCrud-CGJWdNfq.js",
+    "file": "assets/VerYCrearParametrosCrud-BwT9HiW2.js",
     "name": "VerYCrearParametrosCrud",
     "src": "resources/js/pages/VerYCrearParametrosCrud.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
       "_vendor-query-BiX6UCuA.js",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_SearchableSelect-CcUcGsYN.js",
       "_vendor-router-CYk8_kj_.js"
     ],
@@ -1195,7 +1195,7 @@
     ]
   },
   "resources/js/pages/WorkOrdersCrud.jsx": {
-    "file": "assets/WorkOrdersCrud-BmWWjG_E.js",
+    "file": "assets/WorkOrdersCrud-CMAH65EX.js",
     "name": "WorkOrdersCrud",
     "src": "resources/js/pages/WorkOrdersCrud.jsx",
     "isDynamicEntry": true,
@@ -1203,8 +1203,8 @@
       "resources/js/app.jsx",
       "_vendor-query-BiX6UCuA.js",
       "_useDebounce-XmSYxFlI.js",
-      "_useAcciones-DWIenT3V.js",
-      "_Layout-vZO4Hc2o.js",
+      "_useAcciones-C024G_Ct.js",
+      "_Layout-CpUjJKOw.js",
       "_SelectBuscable-DOvSJYLF.js",
       "_vendor-router-CYk8_kj_.js"
     ],
